@@ -1,0 +1,1460 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Subcontractor COI &amp; Insurance Compliance Tracker | Mapline Ops</title>
+  <meta name="description" content="Free in-browser subcontractor COI tracker for general contractors. Track GL, workers' comp, auto, and umbrella limits and expirations, check Additional Insured and Waiver of Subrogation endorsements, flag expired certificates and payment holds, import CSV, and draft renewal emails. Vendor data never leaves your device.">
+  <link rel="canonical" href="https://maplineops-coi-tracker.pages.dev/">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://maplineops-coi-tracker.pages.dev/">
+  <meta property="og:title" content="Subcontractor COI &amp; Insurance Compliance Tracker — Mapline Ops">
+  <meta property="og:description" content="Know which subs are cleared, expiring, expired, or on payment hold before the next pay app. 100% in your browser.">
+  <meta name="theme-color" content="#1B2420">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='4' fill='%231B2420'/%3E%3Cpath d='M0 19h24v5H0z' fill='%23F2B705'/%3E%3Cpath d='M12 3l7 3v5c0 4.5-3 7.6-7 9-4-1.4-7-4.5-7-9V6z' fill='%23F2F0EA'/%3E%3Cpath d='M8.8 11.6l2.2 2.2 4.3-4.4' stroke='%231D6B45' stroke-width='2' fill='none'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --paper:#F2F0EA; --paper-2:#E7E4DB; --surface:#FCFBF7; --ink:#17201C; --ink-2:#3D4842; --ink-3:#56615B;
+  --rule:#D6D2C6; --rule-strong:#B9B4A5; --control:#7C7768;
+  --graphite:#1B2420; --graphite-2:#26312B;
+  --hivis:#F2B705; --hivis-ink:#5A4300;
+  --safety:#C2410C; --safety-ink:#9A3412;
+  --green:#1D6B45; --green-tint:#E1F0E7; --green-border:#9CCDB2;
+  --amber:#7A5200; --amber-tint:#FBF1D3; --amber-border:#E6CB7A;
+  --orange:#9A3412; --orange-tint:#FBE5D8; --orange-border:#EDB595;
+  --red:#A3201A; --red-tint:#F9E1DE; --red-border:#E7A7A1;
+  --gap:#5B3A8E; --gap-tint:#EEE7F7; --gap-border:#C9B6E4;
+  --hold:#7A1230; --hold-tint:#F8E1E7; --hold-border:#E3A3B4;
+  --focus:#9A3412;
+  --shadow:0 1px 0 rgba(23,32,28,.05), 0 10px 28px -18px rgba(23,32,28,.35);
+  --radius:10px;
+  --font-ui:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  --font-display:"Barlow Condensed","Arial Narrow",Impact,sans-serif;
+  --font-mono:"IBM Plex Mono",ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+}
+*,*::before,*::after{box-sizing:border-box}
+html{scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{transition:none!important;animation:none!important}}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--font-ui);font-size:16px;line-height:1.55;-webkit-font-smoothing:antialiased}
+a{color:#8A3A0B;text-underline-offset:2px}
+a:hover{color:#6B2C07}
+:focus-visible{outline:3px solid var(--focus);outline-offset:2px;border-radius:3px}
+.skip-link{position:absolute;left:-9999px;top:8px;background:var(--hivis);color:#1B2420;padding:10px 16px;border-radius:6px;z-index:100;font-weight:600}
+.skip-link:focus{left:12px}
+.visually-hidden{position:absolute!important;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+.wrap{width:min(1280px,100% - 32px);margin-inline:auto}
+
+/* hazard stripe */
+.hazard{height:10px;background:repeating-linear-gradient(135deg,var(--hivis) 0 14px,var(--graphite) 14px 28px)}
+
+/* header */
+.site-header{background:var(--graphite);color:#F2F0EA}
+.site-header .wrap{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:14px 0;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:12px;color:inherit;text-decoration:none}
+.brand-mark{width:40px;height:40px;flex:none}
+.brand-name{font-family:var(--font-mono);font-size:11.5px;letter-spacing:.16em;text-transform:uppercase;color:#C9CFC9;display:block}
+.brand-tool{font-family:var(--font-display);font-weight:600;font-size:23px;line-height:1.1;letter-spacing:.01em;display:block;text-transform:uppercase}
+.header-nav{display:flex;gap:4px;flex-wrap:wrap}
+.header-nav a{color:#F2F0EA;text-decoration:none;font-size:14px;font-weight:600;padding:8px 12px;border-radius:6px}
+.header-nav a:hover{background:rgba(242,240,234,.12);color:#fff}
+.header-nav a.nav-pro{background:var(--hivis);color:#1B2420}
+.header-nav a.nav-pro:hover{background:#FFC928;color:#1B2420}
+
+/* hero */
+.hero{padding:40px 0 22px}
+.hero-grid{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);gap:32px;align-items:center}
+.eyebrow{display:inline-flex;align-items:center;gap:8px;font-family:var(--font-mono);font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--safety-ink);font-weight:600;margin:0 0 12px}
+.eyebrow::before{content:"";width:26px;height:3px;background:var(--safety)}
+h1{font-family:var(--font-display);font-weight:700;font-size:clamp(38px,5.4vw,66px);line-height:.98;letter-spacing:.005em;margin:0 0 16px;text-transform:uppercase}
+h1 em{font-style:normal;color:var(--safety-ink);position:relative}
+.lede{font-size:18px;color:var(--ink-2);max-width:60ch;margin:0 0 18px}
+.hero-points{list-style:none;padding:0;margin:0;display:flex;flex-wrap:wrap;gap:8px}
+.hero-points li{font-size:13.5px;font-weight:600;background:var(--surface);border:1px solid var(--rule-strong);border-radius:999px;padding:5px 12px}
+.hero-points li::before{content:"▸ ";color:var(--safety-ink)}
+
+/* placard */
+.placard{background:var(--surface);border:3px solid var(--graphite);border-radius:6px;box-shadow:var(--shadow);position:relative;overflow:hidden}
+.placard .hazard{height:14px}
+.placard-body{padding:18px 20px 20px}
+.placard-kicker{font-family:var(--font-mono);font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:var(--ink-3);margin:0}
+.placard h2{font-family:var(--font-display);text-transform:uppercase;font-size:28px;line-height:1;margin:4px 0 12px;font-weight:700}
+.placard dl{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;margin:0;font-size:14.5px}
+.placard dt{font-weight:600;color:var(--ink-2)}
+.placard dd{margin:0;font-family:var(--font-mono);font-size:13.5px}
+.stamp{display:inline-block;margin-top:14px;border:2.5px solid var(--green);color:var(--green);font-family:var(--font-display);font-weight:700;letter-spacing:.12em;text-transform:uppercase;padding:3px 10px;border-radius:4px;transform:rotate(-3deg);font-size:17px}
+
+/* panels */
+.panel{margin:22px 0}
+.card{background:var(--surface);border:1px solid var(--rule);border-radius:var(--radius);box-shadow:var(--shadow);padding:22px}
+.section-head{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap;margin-bottom:14px}
+h2{font-family:var(--font-display);font-weight:700;font-size:clamp(28px,3.2vw,38px);line-height:1.02;margin:0;text-transform:uppercase;letter-spacing:.01em}
+h3{font-family:var(--font-display);font-weight:600;font-size:22px;margin:0 0 8px;text-transform:uppercase;letter-spacing:.02em}
+.section-sub{margin:4px 0 0;color:var(--ink-2);max-width:78ch}
+
+/* buttons */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;font:600 14.5px/1.2 var(--font-ui);padding:10px 14px;border-radius:7px;border:1.5px solid var(--graphite);background:var(--surface);color:var(--graphite);cursor:pointer;text-decoration:none;min-height:42px}
+.btn:hover{background:var(--paper-2);color:var(--graphite)}
+.btn-primary{background:var(--graphite);color:#F7F5EF;border-color:var(--graphite)}
+.btn-primary:hover{background:#2C3832;color:#fff}
+.btn-hivis{background:var(--hivis);border-color:#1B2420;color:#1B2420}
+.btn-hivis:hover{background:#FFC928;color:#1B2420}
+.btn-danger{border-color:var(--red);color:var(--red)}
+.btn-danger:hover{background:var(--red-tint);color:var(--red)}
+.btn-sm{padding:7px 10px;min-height:36px;font-size:13.5px}
+.btn[disabled]{opacity:.55;cursor:not-allowed}
+.btn-row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+
+/* forms */
+label,.lbl{font-weight:600;font-size:14px;color:var(--ink)}
+input[type=text],input[type=email],input[type=date],input[type=number],input[type=search],select,textarea{font:inherit;font-size:15px;color:var(--ink);background:#fff;border:1.5px solid var(--control);border-radius:6px;padding:8px 10px;min-height:42px;width:100%}
+textarea{min-height:80px;resize:vertical}
+input[type=checkbox]{width:19px;height:19px;accent-color:var(--graphite);flex:none}
+.field{display:flex;flex-direction:column;gap:5px}
+.check{display:flex;align-items:center;gap:9px;font-weight:500;font-size:15px;min-height:36px;cursor:pointer}
+.hint{font-size:13px;color:var(--ink-3);margin:0}
+
+/* settings */
+.settings-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+.settings-top{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-bottom:16px}
+fieldset.cov{border:1.5px solid var(--rule-strong);border-radius:8px;padding:12px 14px 14px;margin:0;background:#fff;min-width:0}
+fieldset.cov legend{font-family:var(--font-display);font-weight:600;font-size:19px;text-transform:uppercase;letter-spacing:.03em;padding:0 6px}
+fieldset.cov .field{margin-top:8px}
+.hold-rules{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 18px;margin-top:14px;padding-top:12px;border-top:1px dashed var(--rule-strong)}
+
+/* KPIs */
+.kpis{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:10px;margin:0 0 16px;padding:0;list-style:none}
+.kpi{background:#fff;border:1.5px solid var(--rule-strong);border-top:6px solid var(--rule-strong);border-radius:8px;padding:10px 12px;text-align:left;cursor:pointer;font:inherit;color:inherit;width:100%}
+.kpi:hover{background:var(--paper)}
+.kpi[aria-pressed=true]{outline:3px solid var(--graphite);outline-offset:1px}
+.kpi .n{display:block;font-family:var(--font-display);font-weight:700;font-size:36px;line-height:1}
+.kpi .t{display:block;font-size:12.5px;font-weight:600;color:var(--ink-2);margin-top:4px;line-height:1.25}
+.kpi.k-total{border-top-color:var(--graphite)}
+.kpi.k-hold{border-top-color:var(--hold)} .kpi.k-expired{border-top-color:var(--red)} .kpi.k-gap{border-top-color:var(--gap)}
+.kpi.k-exp30{border-top-color:#C2410C} .kpi.k-exp60{border-top-color:#B8860B} .kpi.k-ok{border-top-color:var(--green)}
+
+/* toolbar */
+.toolbar{display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;margin-bottom:12px}
+.toolbar .left,.toolbar .right{display:flex;gap:8px;flex-wrap:wrap;align-items:flex-end}
+.toolbar .search{min-width:240px}
+.mode-note{font-size:13.5px;color:var(--ink-2);margin:0 0 10px}
+.mode-note strong{color:var(--ink)}
+
+/* table */
+.table-scroll{overflow-x:auto;border:1px solid var(--rule);border-radius:8px;background:#fff}
+table.reg{width:100%;border-collapse:collapse;font-size:14.5px}
+table.reg caption{text-align:left;padding:10px 12px;font-size:13.5px;color:var(--ink-2);caption-side:bottom}
+table.reg th,table.reg td{padding:10px 10px;border-bottom:1px solid var(--rule);vertical-align:top;text-align:left}
+table.reg thead th{background:var(--graphite);color:#F2F0EA;font-size:12.5px;letter-spacing:.04em;text-transform:uppercase;font-weight:600;position:sticky;top:0}
+table.reg tbody tr:hover{background:#FAF8F2}
+table.reg td.num,table.reg th.num{text-align:right;font-variant-numeric:tabular-nums}
+.sub-name{font-weight:700;display:block}
+.sub-meta{display:block;font-size:13px;color:var(--ink-3)}
+.cov-line{display:grid;grid-template-columns:62px minmax(78px,auto) 78px;gap:8px;font-size:13px;white-space:nowrap;align-items:baseline}
+.cov-line .cl{font-family:var(--font-mono);font-size:12px;color:var(--ink-2);min-width:34px}
+.cov-line .cd{font-family:var(--font-mono);font-size:12.5px}
+.cov-line.cs-expired .cd,.cov-line.cs-expired .cl{color:var(--red);font-weight:600}
+.cov-line.cs-gap .cd,.cov-line.cs-gap .cl{color:var(--gap);font-weight:600}
+.cov-line.cs-exp30 .cd{color:var(--orange);font-weight:600}
+.cov-line.cs-exp60 .cd{color:var(--amber);font-weight:600}
+.cov-line.cs-na{color:var(--ink-3)}
+.endo{display:flex;gap:6px;flex-wrap:wrap}
+.pill{display:inline-flex;align-items:center;gap:4px;font-size:12px;font-weight:600;border-radius:4px;padding:2px 6px;border:1px solid var(--rule-strong);background:var(--paper)}
+.pill.yes{background:var(--green-tint);border-color:var(--green-border);color:#145233}
+.pill.no{background:var(--gap-tint);border-color:var(--gap-border);color:var(--gap)}
+.pill.opt{color:var(--ink-3)}
+.issues{margin:6px 0 0;padding-left:16px;font-size:12.5px;color:var(--ink-2)}
+.issues li{margin:1px 0}
+
+/* badges */
+.badge{display:inline-flex;align-items:center;gap:6px;font-weight:700;font-size:12.5px;letter-spacing:.01em;border-radius:5px;padding:4px 8px;border:1.5px solid;white-space:nowrap;line-height:1.2}
+.badge::before{font-family:var(--font-mono);font-weight:600}
+.badge.s-ok{background:var(--green-tint);border-color:var(--green-border);color:#145233}
+.badge.s-ok::before{content:"✓"}
+.badge.s-exp60{background:var(--amber-tint);border-color:var(--amber-border);color:var(--amber)}
+.badge.s-exp60::before{content:"◔"}
+.badge.s-exp30{background:var(--orange-tint);border-color:var(--orange-border);color:var(--orange)}
+.badge.s-exp30::before{content:"!"}
+.badge.s-expired{background:var(--red-tint);border-color:var(--red-border);color:var(--red)}
+.badge.s-expired::before{content:"✕"}
+.badge.s-gap{background:var(--gap-tint);border-color:var(--gap-border);color:var(--gap)}
+.badge.s-gap::before{content:"△"}
+.badge.s-hold{background:var(--hold);border-color:var(--hold);color:#fff}
+.badge.s-hold::before{content:"■"}
+.badge-stack{display:flex;flex-direction:column;gap:5px;align-items:flex-start}
+.badge.sub-badge{font-weight:600;font-size:11.5px;padding:2px 6px}
+.row-actions{display:flex;gap:6px;flex-wrap:wrap}
+.empty{padding:28px 16px;text-align:center;color:var(--ink-2)}
+
+/* import/export */
+.io-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+.io-box{border:1.5px dashed var(--rule-strong);border-radius:8px;padding:16px;background:#fff}
+.io-box h3{margin-bottom:6px}
+.drop{border:2px dashed var(--control);border-radius:8px;padding:14px;text-align:center;background:var(--paper);margin:10px 0}
+.drop.over{background:var(--amber-tint);border-color:var(--hivis-ink)}
+.report{margin-top:10px;font-size:14px}
+.report ul{margin:4px 0 0;padding-left:18px}
+.radio-row{display:flex;gap:16px;flex-wrap:wrap;margin:8px 0}
+
+/* emails */
+.email-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:18px}
+.email-out{background:#fff;border:1.5px solid var(--rule-strong);border-radius:8px;padding:14px}
+.email-out .field{margin-bottom:10px}
+#email-body{font-family:var(--font-mono);font-size:13.5px;min-height:330px;line-height:1.5}
+
+/* pro */
+.pro{background:var(--graphite);color:#F2F0EA;border-radius:12px;padding:28px;display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:26px;position:relative;overflow:hidden}
+.pro::before{content:"";position:absolute;inset:0 0 auto 0;height:10px;background:repeating-linear-gradient(135deg,var(--hivis) 0 14px,var(--graphite) 14px 28px)}
+.pro h2{color:#fff}
+.pro .eyebrow{color:var(--hivis)}
+.pro .eyebrow::before{background:var(--hivis)}
+.pro p{color:#DDE1DC}
+.pro a{color:#FFD45A}
+.price{font-family:var(--font-display);font-size:54px;font-weight:700;line-height:1;color:#fff}
+.price small{font-family:var(--font-ui);font-size:15px;font-weight:500;color:#DDE1DC;margin-left:6px}
+.pro-list{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.pro-list li{display:flex;gap:10px;background:rgba(255,255,255,.05);border:1px solid rgba(242,183,5,.35);border-radius:8px;padding:10px 12px;color:#F2F0EA;font-size:14.5px}
+.pro-list li::before{content:"✓";color:var(--hivis);font-weight:700;flex:none}
+.pro-list strong{display:block;color:#fff}
+
+/* faq */
+details{border-bottom:1px solid var(--rule);padding:12px 0}
+details summary{cursor:pointer;font-weight:600;font-size:16.5px}
+details p{color:var(--ink-2);margin:8px 0 0}
+
+/* footer */
+.site-footer{background:var(--graphite);color:#DDE1DC;margin-top:40px;padding:26px 0 30px;font-size:14px}
+.site-footer p{margin:0 0 10px;max-width:100ch}
+.site-footer strong{color:#fff}
+.site-footer a{color:#FFD45A}
+.related{display:flex;gap:8px 16px;flex-wrap:wrap;margin-bottom:14px}
+
+/* dialog */
+dialog{border:2px solid var(--graphite);border-radius:10px;padding:0;width:min(860px,calc(100% - 24px));max-height:calc(100vh - 32px);background:var(--surface);color:var(--ink)}
+dialog::backdrop{background:rgba(23,32,28,.6)}
+.dlg-head{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:16px 20px;border-bottom:1px solid var(--rule);background:var(--paper)}
+.dlg-body{padding:18px 20px}
+.dlg-foot{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:14px 20px;border-top:1px solid var(--rule);background:var(--paper)}
+.form-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.cov-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:14px}
+.cov-box{border:1.5px solid var(--rule-strong);border-radius:8px;padding:10px 12px 12px;background:#fff}
+.cov-box legend,.cov-box h4{font-family:var(--font-display);font-size:18px;text-transform:uppercase;margin:0 0 6px;font-weight:600;letter-spacing:.03em}
+.cov-box .two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.endorse-row{display:flex;gap:20px;flex-wrap:wrap;margin-top:14px}
+.form-error{color:var(--red);font-weight:600;margin:10px 0 0}
+
+.toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%) translateY(20px);background:var(--graphite);color:#fff;padding:10px 16px;border-radius:8px;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;z-index:200;font-weight:600;box-shadow:var(--shadow);border-left:5px solid var(--hivis)}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+
+@media (max-width:1080px){
+  .kpis{grid-template-columns:repeat(4,minmax(0,1fr))}
+  .settings-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media (max-width:860px){
+  .hero-grid,.email-grid,.pro,.io-grid{grid-template-columns:minmax(0,1fr)}
+  .settings-top{grid-template-columns:minmax(0,1fr)}
+  .form-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media (max-width:760px){
+  .card{padding:16px}
+  /* stacked cards */
+  table.reg thead{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0)}
+  table.reg,table.reg tbody,table.reg tr,table.reg td{display:block;width:100%}
+  table.reg tr{border-bottom:8px solid var(--paper);padding:6px 0}
+  table.reg td{display:flex;justify-content:space-between;gap:12px;border-bottom:1px dashed var(--rule);padding:8px 12px;text-align:right}
+  table.reg td::before{content:attr(data-label);font-weight:600;font-size:12.5px;text-transform:uppercase;letter-spacing:.04em;color:var(--ink-3);text-align:left;flex:none;padding-top:2px}
+  table.reg td > .cell{display:flex;flex-direction:column;align-items:flex-end;gap:3px;min-width:0}
+  table.reg td.num{text-align:right}
+  .cov-line{justify-content:flex-end}
+  .badge-stack{align-items:flex-end}
+  .issues{text-align:right;padding-left:0;list-style:none}
+  .row-actions{justify-content:flex-end}
+  .endo{justify-content:flex-end}
+  .table-scroll{overflow-x:visible}
+}
+@media (max-width:560px){
+  .kpis{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .settings-grid,.hold-rules,.cov-grid,.form-grid,.cov-box .two{grid-template-columns:minmax(0,1fr)}
+  .wrap{width:min(1280px,100% - 20px)}
+  .toolbar .search{min-width:0;width:100%}
+  .btn{width:auto}
+  h1{font-size:40px}
+}
+@media (max-width:400px){
+  table.reg td{flex-direction:column;align-items:stretch;gap:4px}
+  table.reg td > .cell{align-items:flex-end}
+  .cov-line{grid-template-columns:52px minmax(70px,auto) 76px;gap:6px}
+}
+@media print{
+  .no-print,.site-header,.toast,dialog{display:none!important}
+  body{background:#fff}
+}
+</style></head>
+<body>
+  <a class="skip-link" href="#register">Skip to COI register</a>
+  <header class="site-header">
+    <div class="wrap">
+      <a class="brand" href="#top" id="top">
+        <svg class="brand-mark" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect width="24" height="24" rx="4" fill="#26312B"/><path d="M0 19h24v5H0z" fill="#F2B705"/><path d="M12 3l7 3v5c0 4.5-3 7.6-7 9-4-1.4-7-4.5-7-9V6z" fill="#F2F0EA"/><path d="M8.8 11.6l2.2 2.2 4.3-4.4" stroke="#1D6B45" stroke-width="2" fill="none"/></svg>
+        <span><span class="brand-name">Mapline Ops · Jobsite Compliance Board</span><span class="brand-tool">Subcontractor COI Tracker</span></span>
+      </a>
+      <nav class="header-nav" aria-label="Page sections">
+        <a href="#settings">Requirements</a>
+        <a href="#register">Register</a>
+        <a href="#data">Import / Export</a>
+        <a href="#emails">Emails</a>
+        <a href="#pro" class="nav-pro">Pro Pack · $29</a>
+      </nav>
+    </div>
+  </header>
+  <div class="hazard" aria-hidden="true"></div>
+
+  <main>
+    <section class="hero" aria-labelledby="hero-h">
+      <div class="wrap hero-grid">
+        <div>
+          <p class="eyebrow">For general contractors &amp; project coordinators</p>
+          <h1 id="hero-h">No current COI,<br><em>no crew on site.</em></h1>
+          <p class="lede">Keep every subcontractor's certificate of insurance on one board. See who is cleared, who expires in the next 30 or 60 days, whose limits or endorsements fall short, and which pay applications should wait, before anyone walks the site.</p>
+          <ul class="hero-points">
+            <li>GL, Workers' Comp, Auto &amp; Umbrella</li>
+            <li>Additional Insured &amp; Waiver checks</li>
+            <li>CSV import &amp; audit-ready export</li>
+            <li>Runs 100% in your browser</li>
+          </ul>
+        </div>
+        <aside class="placard" aria-label="How the board reads">
+          <div class="hazard" aria-hidden="true"></div>
+          <div class="placard-body">
+            <p class="placard-kicker">Site notice · Compliance board</p>
+            <h2>Reading the badges</h2>
+            <dl>
+              <dt>Compliant</dt><dd>All required coverage current &gt; 60 days</dd>
+              <dt>Expiring &lt;60d</dt><dd>Earliest required policy ends in 31–60 days</dd>
+              <dt>Expiring &lt;30d</dt><dd>Earliest required policy ends in 0–30 days</dd>
+              <dt>Coverage Gap</dt><dd>Limit below minimum or endorsement missing</dd>
+              <dt>Payment Hold</dt><dd>Required coverage expired or not on file</dd>
+            </dl>
+            <span class="stamp" aria-hidden="true">Checked on site</span>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <div class="wrap">
+      <section class="panel card" id="settings" aria-labelledby="settings-h">
+        <div class="section-head">
+          <div>
+            <h2 id="settings-h">1 · Project requirements</h2>
+            <p class="section-sub">Set the review date and the minimum limits and endorsements your subcontracts require. Every row is re-checked instantly. These are your project settings, not legal requirements.</p>
+          </div>
+          <button type="button" class="btn btn-sm" id="btn-reset-settings">Reset to typical defaults</button>
+        </div>
+        <div class="settings-top">
+          <div class="field"><label for="asof">Review date ("today" for status checks)</label><input type="date" id="asof"></div>
+          <div class="field"><label for="project-name">Project name</label><input type="text" id="project-name" maxlength="160" autocomplete="off"></div>
+          <div class="field"><label for="gc-name">Your company (signs the emails)</label><input type="text" id="gc-name" maxlength="120" autocomplete="organization"></div>
+        </div>
+        <div class="settings-grid">
+          <fieldset class="cov"><legend>General Liability</legend>
+            <label class="check"><input type="checkbox" id="gl-req"> Required</label>
+            <div class="field"><label for="gl-min">Minimum each occurrence ($)</label><input type="number" id="gl-min" min="0" step="100000" inputmode="numeric"></div>
+          </fieldset>
+          <fieldset class="cov"><legend>Workers' Comp</legend>
+            <label class="check"><input type="checkbox" id="wc-req"> Required</label>
+            <div class="field"><label for="wc-min">Minimum employer's liability, each accident ($)</label><input type="number" id="wc-min" min="0" step="100000" inputmode="numeric"></div>
+            <p class="hint">Rows marked "Statutory" meet any WC minimum.</p>
+          </fieldset>
+          <fieldset class="cov"><legend>Commercial Auto</legend>
+            <label class="check"><input type="checkbox" id="auto-req"> Required</label>
+            <div class="field"><label for="auto-min">Minimum combined single limit ($)</label><input type="number" id="auto-min" min="0" step="100000" inputmode="numeric"></div>
+          </fieldset>
+          <fieldset class="cov"><legend>Umbrella / Excess</legend>
+            <label class="check"><input type="checkbox" id="umb-req"> Required</label>
+            <div class="field"><label for="umb-min">Minimum each occurrence ($)</label><input type="number" id="umb-min" min="0" step="1000000" inputmode="numeric"></div>
+          </fieldset>
+        </div>
+        <div class="hold-rules">
+          <label class="check"><input type="checkbox" id="ai-req"> Additional Insured endorsement required</label>
+          <label class="check"><input type="checkbox" id="wos-req"> Waiver of Subrogation endorsement required</label>
+          <label class="check"><input type="checkbox" id="hold-exp"> Recommend payment hold when required coverage is expired or not on file</label>
+          <label class="check"><input type="checkbox" id="hold-gap"> Also recommend payment hold for limit or endorsement gaps</label>
+        </div>
+      </section>
+
+      <section class="panel card" id="register" aria-labelledby="register-h" tabindex="-1">
+        <div class="section-head">
+          <div>
+            <h2 id="register-h">2 · Subcontractor COI register</h2>
+            <p class="section-sub">Select a tile to filter. Status is checked against the review date and requirements above. Your register is saved in this browser only.</p>
+          </div>
+          <div class="btn-row no-print">
+            <button type="button" class="btn btn-primary" id="btn-add">+ Add subcontractor</button>
+            <button type="button" class="btn" id="btn-sample">Load 18-sub sample project</button>
+            <button type="button" class="btn btn-danger" id="btn-blank">Start blank register</button>
+          </div>
+        </div>
+        <p class="mode-note" id="mode-note" role="status"></p>
+        <ul class="kpis" id="kpis" aria-label="Filter by compliance status">
+          <li><button type="button" class="kpi k-total" data-filter="all" aria-pressed="true"><span class="n" id="k-total">0</span><span class="t">All subcontractors</span></button></li>
+          <li><button type="button" class="kpi k-hold" data-filter="hold" aria-pressed="false"><span class="n" id="k-hold">0</span><span class="t">Payment Hold Recommended</span></button></li>
+          <li><button type="button" class="kpi k-expired" data-filter="expired" aria-pressed="false"><span class="n" id="k-expired">0</span><span class="t">Expired</span></button></li>
+          <li><button type="button" class="kpi k-gap" data-filter="gap" aria-pressed="false"><span class="n" id="k-gap">0</span><span class="t">Coverage Gap</span></button></li>
+          <li><button type="button" class="kpi k-exp30" data-filter="exp30" aria-pressed="false"><span class="n" id="k-exp30">0</span><span class="t">Expiring &lt;30d</span></button></li>
+          <li><button type="button" class="kpi k-exp60" data-filter="exp60" aria-pressed="false"><span class="n" id="k-exp60">0</span><span class="t">Expiring &lt;60d</span></button></li>
+          <li><button type="button" class="kpi k-ok" data-filter="compliant" aria-pressed="false"><span class="n" id="k-ok">0</span><span class="t">Compliant</span></button></li>
+        </ul>
+        <div class="toolbar no-print">
+          <div class="left">
+            <div class="field search"><label for="search">Search subcontractor, trade, or project</label><input type="search" id="search" autocomplete="off"></div>
+            <div class="field"><label for="sort">Sort by</label>
+              <select id="sort"><option value="severity">Most urgent first</option><option value="expiry">Earliest expiration</option><option value="name">Subcontractor name (A–Z)</option><option value="trade">Trade (A–Z)</option></select>
+            </div>
+          </div>
+          <div class="right"><p class="hint" id="shown-count" aria-live="polite"></p></div>
+        </div>
+        <div class="table-scroll" id="table-scroll" role="region" aria-label="Subcontractor COI register table" tabindex="0">
+          <table class="reg" id="reg-table">
+            <thead><tr>
+              <th scope="col">Subcontractor</th>
+              <th scope="col">Coverage &amp; expirations</th>
+              <th scope="col">Endorsements</th>
+              <th scope="col" class="num">Days to earliest expiry</th>
+              <th scope="col">Status</th>
+              <th scope="col"><span class="no-print">Actions</span><span class="visually-hidden">Row actions</span></th>
+            </tr></thead>
+            <tbody id="reg-body"></tbody>
+            <caption id="table-caption">Days count from the review date; a policy expiring on the review date shows 0 and is still treated as in force that day.</caption>
+          </table>
+        </div>
+      </section>
+
+      <section class="panel card" id="data" aria-labelledby="data-h">
+        <div class="section-head"><div>
+          <h2 id="data-h">3 · Import &amp; export</h2>
+          <p class="section-sub">Bring in your master spreadsheet as CSV, or export an audit-ready snapshot with computed status, days to expiry, and issues. Files are read and written on your device.</p>
+        </div></div>
+        <div class="io-grid">
+          <div class="io-box">
+            <h3>Import CSV</h3>
+            <p class="hint">Comma, semicolon, or tab separated. Needs a <strong>Subcontractor</strong> column; other columns are matched by name (GL Each Occurrence, GL Expiration, WC Statutory, Additional Insured…). Dates as YYYY-MM-DD or MM/DD/YYYY.</p>
+            <div class="drop" id="drop">
+              <label for="file-input" class="lbl">Choose a CSV file</label>
+              <input type="file" id="file-input" accept=".csv,text/csv,text/plain">
+              <p class="hint">or drag and drop it here</p>
+            </div>
+            <fieldset style="border:0;padding:0;margin:0">
+              <legend class="lbl">When importing</legend>
+              <div class="radio-row">
+                <label class="check"><input type="radio" name="import-mode" value="replace" checked> Replace the register</label>
+                <label class="check"><input type="radio" name="import-mode" value="append"> Add to the register</label>
+              </div>
+            </fieldset>
+            <p class="hint"><a href="sample/sample-coi-register.csv" download>Download the sample CSV</a> to see the column layout.</p>
+            <div class="report" id="import-report" role="status" aria-live="polite"></div>
+          </div>
+          <div class="io-box">
+            <h3>Export</h3>
+            <p class="hint">CSV opens in Excel, Google Sheets, or LibreOffice. JSON keeps settings and per-coverage detail for your records.</p>
+            <div class="btn-row" style="margin-top:12px">
+              <button type="button" class="btn btn-primary" id="btn-export-csv">Export CSV</button>
+              <button type="button" class="btn" id="btn-export-json">Export JSON</button>
+              <button type="button" class="btn" id="btn-print">Print board</button>
+            </div>
+            <p class="hint" style="margin-top:10px">Text that starts with =, +, -, or @ is prefixed with an apostrophe on export so spreadsheets do not run it as a formula.</p>
+            <div class="report" id="export-report" role="status" aria-live="polite"></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="panel card" id="emails" aria-labelledby="emails-h">
+        <div class="section-head"><div>
+          <h2 id="emails-h">4 · Renewal &amp; payment-hold emails</h2>
+          <p class="section-sub">Pick a subcontractor and the board drafts the right note: renewal reminder, expired or missing COI hold, missing endorsement, or coverage correction. Edit anything before you copy it or open it in your email app. Nothing is sent from this page.</p>
+        </div></div>
+        <div class="email-grid">
+          <div>
+            <div class="field"><label for="email-sub">Subcontractor</label><select id="email-sub"></select></div>
+            <div class="field" style="margin-top:12px"><label for="email-kind">Template</label>
+              <select id="email-kind">
+                <option value="auto">Auto-pick from status</option>
+                <option value="request">COI request (before mobilization)</option>
+                <option value="renewal">Renewal reminder</option>
+                <option value="hold">Expired / missing COI — payment hold</option>
+                <option value="endorse">Missing endorsement</option>
+                <option value="gap">Coverage correction (limits / dates)</option>
+              </select>
+            </div>
+            <div id="email-status" style="margin-top:14px"></div>
+            <p class="hint" style="margin-top:10px">Templates are a starting point. Check names, dates, and your subcontract terms before sending.</p>
+          </div>
+          <div class="email-out">
+            <div class="field"><label for="email-to">To</label><input type="text" id="email-to" autocomplete="off"></div>
+            <div class="field"><label for="email-subject">Subject</label><input type="text" id="email-subject"></div>
+            <div class="field"><label for="email-body">Message</label><textarea id="email-body"></textarea></div>
+            <div class="btn-row">
+              <button type="button" class="btn btn-primary" id="btn-copy-email">Copy email</button>
+              <a class="btn" id="mailto-link" href="mailto:">Open in email app</a>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="panel" id="pro" aria-labelledby="pro-h">
+        <div class="pro">
+          <div>
+            <p class="eyebrow">Pro Pack · instant download</p>
+            <h2 id="pro-h">Subcontractor COI &amp; Compliance Operations Pro Pack</h2>
+            <p>The spreadsheet, chase emails, and verification checklist a project coordinator needs when the master COI log lives in Excel and the subs need chasing every week.</p>
+            <p class="price">$29<small>one-time · instant .zip download</small></p>
+            <div class="btn-row">
+              <a class="btn btn-hivis" id="pro-cta" href="https://whop.com/checkout/ch_idiNPadCBn1FORf/" rel="noopener">Get the Pro Pack — $29</a>
+            </div>
+            <p class="hint" style="color:#DDE1DC;margin-top:10px">Checkout and delivery are handled by Whop. The free tracker above stays free.</p>
+          </div>
+          <ul class="pro-list" id="pro-list">
+            <li><span><strong>GC Subcontractor COI Master Log &amp; Limit-Check workbook</strong>Formatted .xlsx plus .csv, with live expiry, days-to-expiry, limit-gap, endorsement, status, and payment-hold formulas.</span></li>
+            <li><span><strong>6 ready-to-send email templates</strong>COI request, 60-day courtesy renewal, 30-day renewal, expired COI payment hold, missing endorsement, and coverage correction.</span></li>
+            <li><span><strong>ACORD 25 Certificate Verification Checklist</strong>Printable HTML and Markdown walk-through for checking a certificate before you log it (informational).</span></li>
+            <li><span><strong>Batch COI-expiry Python script</strong>Standard-library script that audits a COI CSV offline, plus a sample CSV and README.</span></li>
+            <li><span><strong>Quick-Start Guide</strong>Markdown and HTML, with status definitions and a 15-minute setup.</span></li>
+          </ul>
+        </div>
+      </section>
+
+      <section class="panel card" id="faq" aria-labelledby="faq-h">
+        <h2 id="faq-h">Questions</h2>
+        <details><summary>How is "Payment Hold Recommended" different from "Expired"?</summary><p>By default, a sub whose required coverage is expired or not on file is marked Payment Hold Recommended, because that is the usual "no current COI, no pay app release" case. The badge underneath shows the underlying reason (Expired or Coverage Gap). Turn the hold rules off in Project requirements to show Expired and Coverage Gap as the main badge instead.</p></details>
+        <details><summary>Does a policy that expires today count as expired?</summary><p>No. A policy is treated as in force through its expiration date, so it shows 0 days and Expiring &lt;30d on that date, and Expired starting the day after. Some policies end at 12:01 a.m. on the expiration date, so confirm the time with the certificate or your broker.</p></details>
+        <details><summary>Is my subcontractor data uploaded?</summary><p>No. The register, imports, and exports are processed in your browser and saved in this browser's local storage. Clearing site data removes the saved register, so export a CSV copy for your records.</p></details>
+        <details><summary>Can I track more than one project?</summary><p>Yes. Each row has a Project field, and search filters by project. Requirements apply to the whole register, so if projects have different minimums, keep a separate browser profile or export each project before switching requirements.</p></details>
+        <details><summary>Does this replace checking the certificate itself?</summary><p>No. It organizes what you enter. Always compare the certificate and endorsement forms against your subcontract, and ask your insurance broker or attorney when something is unclear.</p></details>
+      </section>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap">
+      <nav class="related no-print" aria-label="Related Mapline Ops tools">
+        <a href="https://maplineops.pages.dev/">Mapline Ops Hub</a>
+        <a href="https://maplineops-progress-billing.pages.dev/">AIA-Style Progress Billing Calculator</a>
+        <a href="https://github.com/bkeiffer/subcontractor-coi-tracker">Source on GitHub (MIT)</a>
+      </nav>
+      <p><strong>Private by design:</strong> Your subcontractor register, policy details, and exports stay 100% in your browser; page views use cookieless Cloudflare Web Analytics and Google Fonts.</p>
+      <p><strong>Informational only — not legal or insurance advice:</strong> This tracker organizes the certificate details you enter. It does not verify coverage with any insurer, interpret policy language, or decide whether a subcontractor meets your contract. Insurance requirements vary by subcontract, state, and project; confirm coverage with the issuing agent or broker, and consult a licensed insurance professional or attorney before withholding payment or barring site access.</p>
+      <p><strong>Independent:</strong> Mapline Ops is not affiliated with, endorsed by, or sponsored by ACORD, Procore, BuildingConnected, Compliance Depot, or any insurance carrier or agency. ACORD® is a registered trademark of ACORD Corporation. Product names are trademarks of their respective owners.</p>
+      <p>© 2026 Mapline Ops · Subcontractor COI &amp; Insurance Compliance Tracker</p>
+    </div>
+  </footer>
+
+  <dialog id="edit-dlg" aria-labelledby="dlg-title">
+    <form id="edit-form" method="dialog" novalidate>
+      <div class="dlg-head">
+        <h2 id="dlg-title" style="font-size:28px">Edit subcontractor</h2>
+        <button type="button" class="btn btn-sm" id="dlg-close" aria-label="Close editor">✕</button>
+      </div>
+      <div class="dlg-body">
+        <div class="form-grid">
+          <div class="field"><label for="f-sub">Subcontractor name *</label><input type="text" id="f-sub" maxlength="160" required></div>
+          <div class="field"><label for="f-trade">Trade</label><input type="text" id="f-trade" maxlength="80"></div>
+          <div class="field"><label for="f-project">Project</label><input type="text" id="f-project" maxlength="160"></div>
+          <div class="field"><label for="f-contact">Contact name</label><input type="text" id="f-contact" maxlength="120"></div>
+          <div class="field"><label for="f-email">Contact email</label><input type="email" id="f-email" maxlength="160"></div>
+          <div class="field"><label for="f-notes">Notes</label><input type="text" id="f-notes" maxlength="500"></div>
+        </div>
+        <div class="cov-grid">
+          <fieldset class="cov-box"><legend>General Liability</legend><div class="two">
+            <div class="field"><label for="f-glLimit">Each occurrence ($)</label><input type="text" id="f-glLimit" inputmode="numeric"></div>
+            <div class="field"><label for="f-glExp">Expiration</label><input type="date" id="f-glExp"></div>
+          </div><div class="field" style="margin-top:8px"><label for="f-glPolicy">Policy number</label><input type="text" id="f-glPolicy" maxlength="60"></div></fieldset>
+          <fieldset class="cov-box"><legend>Workers' Comp</legend><div class="two">
+            <div class="field"><label for="f-wcLimit">Each accident ($)</label><input type="text" id="f-wcLimit" inputmode="numeric"></div>
+            <div class="field"><label for="f-wcExp">Expiration</label><input type="date" id="f-wcExp"></div>
+          </div><div class="field" style="margin-top:8px"><label for="f-wcPolicy">Policy number</label><input type="text" id="f-wcPolicy" maxlength="60"></div>
+          <label class="check" style="margin-top:6px"><input type="checkbox" id="f-wcStatutory"> Statutory limits</label></fieldset>
+          <fieldset class="cov-box"><legend>Commercial Auto</legend><div class="two">
+            <div class="field"><label for="f-autoLimit">Combined single limit ($)</label><input type="text" id="f-autoLimit" inputmode="numeric"></div>
+            <div class="field"><label for="f-autoExp">Expiration</label><input type="date" id="f-autoExp"></div>
+          </div><div class="field" style="margin-top:8px"><label for="f-autoPolicy">Policy number</label><input type="text" id="f-autoPolicy" maxlength="60"></div></fieldset>
+          <fieldset class="cov-box"><legend>Umbrella / Excess</legend><div class="two">
+            <div class="field"><label for="f-umbLimit">Each occurrence ($)</label><input type="text" id="f-umbLimit" inputmode="numeric"></div>
+            <div class="field"><label for="f-umbExp">Expiration</label><input type="date" id="f-umbExp"></div>
+          </div><div class="field" style="margin-top:8px"><label for="f-umbPolicy">Policy number</label><input type="text" id="f-umbPolicy" maxlength="60"></div></fieldset>
+        </div>
+        <div class="endorse-row">
+          <label class="check"><input type="checkbox" id="f-ai"> Additional Insured endorsement confirmed</label>
+          <label class="check"><input type="checkbox" id="f-wos"> Waiver of Subrogation endorsement confirmed</label>
+        </div>
+        <p class="form-error" id="form-error" role="alert" hidden></p>
+      </div>
+      <div class="dlg-foot">
+        <button type="button" class="btn btn-danger" id="dlg-delete">Delete subcontractor</button>
+        <div class="btn-row">
+          <button type="button" class="btn" id="dlg-cancel">Cancel</button>
+          <button type="submit" class="btn btn-primary" id="dlg-save">Save</button>
+        </div>
+      </div>
+    </form>
+  </dialog>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <script>
+/* Subcontractor COI & Insurance Compliance Tracker — core engine (shared logic, no DOM) */
+(function (root) {
+  "use strict";
+
+  var COVERAGES = [
+    { key: "gl",   label: "General Liability", short: "GL",       limitLabel: "GL each occurrence" },
+    { key: "wc",   label: "Workers' Comp",     short: "WC",       limitLabel: "WC each accident" },
+    { key: "auto", label: "Commercial Auto",   short: "Auto",     limitLabel: "Auto combined single limit" },
+    { key: "umb",  label: "Umbrella / Excess", short: "Umb", limitLabel: "Umbrella each occurrence" }
+  ];
+
+  var DEFAULT_SETTINGS = {
+    asOf: "",
+    projectName: "Mesa Gateway Medical Office — Building C",
+    gcName: "Redrock Builders",
+    glRequired: true,   glMin: 1000000,
+    wcRequired: true,   wcMin: 1000000,
+    autoRequired: true, autoMin: 1000000,
+    umbRequired: false, umbMin: 5000000,
+    aiRequired: true,
+    wosRequired: true,
+    holdOnExpiredOrMissing: true,
+    holdOnGap: false
+  };
+
+  var STATUS = {
+    hold:      { label: "Payment Hold Recommended", cls: "s-hold",    rank: 0 },
+    expired:   { label: "Expired",                  cls: "s-expired", rank: 1 },
+    gap:       { label: "Coverage Gap",             cls: "s-gap",     rank: 2 },
+    exp30:     { label: "Expiring <30d",            cls: "s-exp30",   rank: 3 },
+    exp60:     { label: "Expiring <60d",            cls: "s-exp60",   rank: 4 },
+    compliant: { label: "Compliant",                cls: "s-ok",      rank: 5 }
+  };
+
+  // ---------- dates (calendar dates, no time zones) ----------
+  function pad(n) { return (n < 10 ? "0" : "") + n; }
+  function iso(d) { return d ? d.y + "-" + pad(d.m) + "-" + pad(d.d) : ""; }
+  function isLeap(y) { return (y % 4 === 0 && y % 100 !== 0) || y % 400 === 0; }
+  function dim(y, m) { return [31, isLeap(y) ? 29 : 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31][m - 1]; }
+  function mk(y, m, d) { return (y >= 1900 && y <= 2200 && m >= 1 && m <= 12 && d >= 1 && d <= dim(y, m)) ? { y: y, m: m, d: d } : null; }
+  function parseDate(s) {
+    if (s == null) return null;
+    if (typeof s === "object" && s.y) return mk(s.y, s.m, s.d);
+    s = String(s).trim();
+    if (!s) return null;
+    var m = /^(\d{4})[-/.](\d{1,2})[-/.](\d{1,2})(?:[T ].*)?$/.exec(s);
+    if (m) return mk(+m[1], +m[2], +m[3]);
+    m = /^(\d{1,2})[-/.](\d{1,2})[-/.](\d{4})$/.exec(s);
+    if (m) return mk(+m[3], +m[1], +m[2]);
+    m = /^(\d{1,2})[-/.](\d{1,2})[-/.](\d{2})$/.exec(s);
+    if (m) return mk(2000 + +m[3], +m[1], +m[2]);
+    m = /^(\d{1,2})[- ]([A-Za-z]{3,9})[- ,]+(\d{4})$/.exec(s);
+    if (m) {
+      var mi = ["jan","feb","mar","apr","may","jun","jul","aug","sep","oct","nov","dec"].indexOf(m[2].slice(0, 3).toLowerCase());
+      if (mi >= 0) return mk(+m[3], mi + 1, +m[1]);
+    }
+    m = /^([A-Za-z]{3,9})\s+(\d{1,2}),?\s+(\d{4})$/.exec(s);
+    if (m) {
+      var mj = ["jan","feb","mar","apr","may","jun","jul","aug","sep","oct","nov","dec"].indexOf(m[1].slice(0, 3).toLowerCase());
+      if (mj >= 0) return mk(+m[3], mj + 1, +m[2]);
+    }
+    return null;
+  }
+  function toUTC(d) { return Date.UTC(d.y, d.m - 1, d.d); }
+  function fromUTC(t) { var x = new Date(t); return { y: x.getUTCFullYear(), m: x.getUTCMonth() + 1, d: x.getUTCDate() }; }
+  function addDays(d, n) { return fromUTC(toUTC(d) + n * 86400000); }
+  function daysBetween(a, b) { return Math.round((toUTC(b) - toUTC(a)) / 86400000); }
+  function todayLocal() { var n = new Date(); return { y: n.getFullYear(), m: n.getMonth() + 1, d: n.getDate() }; }
+  function fmtDate(d) {
+    if (!d) return "—";
+    var M = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+    return M[d.m - 1] + " " + d.d + ", " + d.y;
+  }
+
+  // ---------- numbers / booleans ----------
+  function parseLimit(v) {
+    if (v == null) return null;
+    if (typeof v === "number") return isFinite(v) ? Math.round(v) : null;
+    var s = String(v).trim();
+    if (!s) return null;
+    if (/^statutory$/i.test(s)) return "statutory";
+    var mult = 1;
+    var mm = /^\$?\s*([\d,.]+)\s*([kKmM])$/.exec(s);
+    if (mm) { mult = mm[2].toLowerCase() === "k" ? 1000 : 1000000; s = mm[1]; }
+    else s = s.replace(/[$,\s]/g, "");
+    if (!/^\d+(\.\d+)?$/.test(s)) return NaN;
+    return Math.round(parseFloat(s) * mult);
+  }
+  function parseBool(v) {
+    if (v === true || v === false) return v;
+    if (v == null) return false;
+    var s = String(v).trim().toLowerCase();
+    return ["yes", "y", "true", "1", "x", "✓", "checked", "included", "on"].indexOf(s) >= 0;
+  }
+  function money(n) {
+    if (n == null || n === "") return "—";
+    if (n === "statutory") return "Statutory";
+    if (typeof n !== "number" || isNaN(n)) return "Unreadable";
+    return "$" + n.toLocaleString("en-US");
+  }
+
+  function clean(s, max) {
+    if (s == null) return "";
+    s = String(s).replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g, "").trim();
+    return max ? s.slice(0, max) : s;
+  }
+
+  var uidCounter = 0;
+  function uid() { uidCounter++; return "r" + Date.now().toString(36) + uidCounter.toString(36) + Math.random().toString(36).slice(2, 6); }
+
+  function normalizeRow(r) {
+    r = r || {};
+    var out = {
+      id: r.id || uid(),
+      sub: clean(r.sub, 160), trade: clean(r.trade, 80), project: clean(r.project, 160),
+      contact: clean(r.contact, 120), email: clean(r.email, 160), notes: clean(r.notes, 500)
+    };
+    COVERAGES.forEach(function (c) {
+      var k = c.key;
+      var lim = r[k + "Limit"];
+      out[k + "Limit"] = lim == null ? "" : clean(lim, 40);
+      out[k + "Exp"] = r[k + "Exp"] == null ? "" : clean(r[k + "Exp"], 40);
+      out[k + "Policy"] = clean(r[k + "Policy"], 60);
+    });
+    out.wcStatutory = parseBool(r.wcStatutory);
+    out.ai = parseBool(r.ai);
+    out.wos = parseBool(r.wos);
+    return out;
+  }
+
+  // ---------- evaluation ----------
+  function evalCoverage(row, c, settings, asOf) {
+    var k = c.key;
+    var required = !!settings[k + "Required"];
+    var min = Number(settings[k + "Min"]) || 0;
+    var rawLimit = row[k + "Limit"];
+    var limit = parseLimit(rawLimit);
+    var statutory = k === "wc" && (row.wcStatutory || limit === "statutory");
+    if (limit === "statutory") limit = null;
+    var rawExp = row[k + "Exp"];
+    var exp = parseDate(rawExp);
+    var expBad = !!String(rawExp || "").trim() && !exp;
+    var onFile = statutory || (limit != null && !isNaN(limit)) || !!String(rawExp || "").trim() || !!row[k + "Policy"] || (limit != null && isNaN(limit));
+    var res = { key: k, label: c.label, short: c.short, required: required, onFile: onFile, limit: limit, statutory: statutory,
+                exp: exp, expRaw: rawExp, days: exp && asOf ? daysBetween(asOf, exp) : null, state: "na", issues: [], missing: false, expired: false };
+    if (!required && !onFile) { res.state = "na"; return res; }
+    if (required && !onFile) {
+      res.missing = true; res.state = "gap";
+      res.issues.push(c.label + " certificate not on file");
+      return res;
+    }
+    if (expBad) { res.state = "gap"; res.issues.push(c.label + " expiration date unreadable (\"" + rawExp + "\")"); }
+    else if (!exp) { res.state = "gap"; res.issues.push(c.label + " expiration date missing"); }
+    else if (res.days < 0) { res.expired = true; res.state = "expired"; res.issues.push(c.label + " expired " + fmtDate(exp) + " (" + Math.abs(res.days) + "d ago)"); }
+    else if (res.days <= 30) { res.state = "exp30"; }
+    else if (res.days <= 60) { res.state = "exp60"; }
+    else { res.state = "ok"; }
+
+    if (required && min > 0 && !statutory) {
+      if (limit == null) { if (res.state !== "expired") res.state = "gap"; res.gapLimit = true; res.issues.push(c.label + " limit not listed (minimum " + money(min) + ")"); }
+      else if (isNaN(limit)) { if (res.state !== "expired") res.state = "gap"; res.gapLimit = true; res.issues.push(c.label + " limit unreadable (\"" + rawLimit + "\")"); }
+      else if (limit < min) { if (res.state !== "expired") res.state = "gap"; res.gapLimit = true; res.issues.push(c.label + " limit " + money(limit) + " is below the " + money(min) + " minimum"); }
+    }
+    return res;
+  }
+
+  function evaluate(row, settings) {
+    settings = Object.assign({}, DEFAULT_SETTINGS, settings || {});
+    var asOf = parseDate(settings.asOf) || todayLocal();
+    var covs = COVERAGES.map(function (c) { return evalCoverage(row, c, settings, asOf); });
+    var issues = [], expired = false, gap = false, missingReq = false, minDays = null, earliest = null;
+    covs.forEach(function (cv) {
+      cv.issues.forEach(function (i) { issues.push(i); });
+      if (cv.expired) expired = true;
+      if (cv.missing) missingReq = true;
+      if (cv.state === "gap") gap = true;
+      if (cv.exp && (cv.required || cv.onFile)) {
+        if (minDays == null || cv.days < minDays) { minDays = cv.days; earliest = cv.exp; }
+      }
+    });
+    var endorse = [];
+    if (settings.aiRequired && !row.ai) { endorse.push("ai"); issues.push("Additional Insured endorsement not confirmed"); }
+    if (settings.wosRequired && !row.wos) { endorse.push("wos"); issues.push("Waiver of Subrogation endorsement not confirmed"); }
+    if (endorse.length) gap = true;
+
+    var base;
+    if (expired) base = "expired";
+    else if (gap) base = "gap";
+    else if (minDays != null && minDays <= 30) base = "exp30";
+    else if (minDays != null && minDays <= 60) base = "exp60";
+    else base = "compliant";
+
+    var hold = false;
+    if (settings.holdOnExpiredOrMissing && (expired || missingReq)) hold = true;
+    if (settings.holdOnGap && gap && !expired) hold = true;
+    var status = hold ? "hold" : base;
+    return {
+      status: status, base: base, hold: hold, label: STATUS[status].label, cls: STATUS[status].cls,
+      coverages: covs, issues: issues, endorseMissing: endorse, expired: expired, gap: gap, missingRequired: missingReq,
+      days: minDays, earliest: earliest, asOf: asOf
+    };
+  }
+
+  function summarize(rows, settings) {
+    var counts = { hold: 0, expired: 0, gap: 0, exp30: 0, exp60: 0, compliant: 0, total: rows.length, holdFlag: 0, action: 0 };
+    rows.forEach(function (r) {
+      var e = r._eval || evaluate(r, settings);
+      counts[e.status]++;
+      if (e.hold) counts.holdFlag++;
+      if (e.status !== "compliant") counts.action++;
+    });
+    return counts;
+  }
+
+  // ---------- sample: 18 subcontractors, dates relative to the review date ----------
+  // offsets are days from the review date; null = blank
+  var SAMPLE = [
+    ["Desert Peak Electric LLC", "Electrical", "Marisol Vega", "marisol@desertpeakelectric.example", 1000000, 212, 1000000, 188, 1000000, 240, 5000000, 212, true, true, false, ""],
+    ["Sonoran Steel Erectors Inc.", "Structural Steel", "Dale Whitcomb", "dale@sonoransteel.example", 2000000, 301, 1000000, 275, 1000000, 150, 10000000, 301, true, true, false, "OCIP enrollment declined; carries own WC"],
+    ["Copper State Plumbing Co.", "Plumbing", "Ana Ruiz", "ana@copperstateplumbing.example", 1000000, 96, 1000000, 121, 1000000, 133, "", "", true, true, true, "WC statutory limits"],
+    ["Granite Door & Hardware", "Doors & Hardware", "Pete Lindqvist", "pete@granitedoor.example", 1000000, 64, 1000000, 88, 1000000, 72, "", "", true, true, false, ""],
+    ["Canyon Glass & Glazing", "Glazing", "Renee Okafor", "renee@canyonglass.example", 1000000, 45, 1000000, 140, 1000000, 160, 5000000, 140, true, true, false, ""],
+    ["Ironwood Drywall LLC", "Drywall", "Luis Herrera", "luis@ironwooddrywall.example", 1000000, 150, 1000000, 60, 1000000, 99, "", "", true, true, false, ""],
+    ["Ocotillo Insulation", "Insulation", "Sam Whitaker", "sam@ocotilloinsulation.example", 1000000, 31, 1000000, 77, 1000000, 120, "", "", true, true, false, ""],
+    ["Red Mesa Concrete Inc.", "Concrete", "Hector Salinas", "hector@redmesaconcrete.example", 1000000, 12, 1000000, 84, 1000000, 66, 5000000, 84, true, true, false, "Renewal COI requested Dec 15"],
+    ["Rio Salado Waterproofing", "Waterproofing", "Jordan Pike", "jordan@riosaladowp.example", 2000000, 30, 1000000, 102, 1000000, 91, "", "", true, true, false, ""],
+    ["Saguaro Fire Protection", "Fire Sprinkler", "Kim Tran", "kim@saguarofire.example", 1000000, 0, 1000000, 110, 1000000, 143, 5000000, 110, true, true, false, "Expires on the review date"],
+    ["Basin Mechanical (HVAC)", "Mechanical / HVAC", "Owen Brandt", "owen@basinmechanical.example", 1000000, -5, 1000000, 130, 1000000, 118, 5000000, 130, true, true, false, "Pay app #7 pending"],
+    ["Pinnacle Roofing Systems", "Roofing", "Carla Nguyen", "carla@pinnacleroofing.example", 1000000, 170, 1000000, -20, 1000000, 80, 5000000, 170, true, true, false, "Near-miss: crew mobilized before renewal arrived"],
+    ["Agave Painting & Coatings", "Painting", "Victor Alvarez", "victor@agavepainting.example", 500000, 140, 1000000, 125, 1000000, 100, "", "", true, true, false, "GL each occurrence $500K"],
+    ["Northline Earthworks", "Earthwork / Grading", "Bridget Cole", "bridget@northlineearthworks.example", 1000000, 155, 1000000, 149, 1000000, 138, 5000000, 155, false, true, false, "AI endorsement CG 20 10 not attached"],
+    ["Trailhead Flooring", "Flooring", "Marcus Webb", "marcus@trailheadflooring.example", 1000000, 101, 1000000, 93, 1000000, 112, "", "", true, false, false, ""],
+    ["Mesa Verde Masonry", "Masonry", "Sofia Delgado", "sofia@mesaverdemasonry.example", 1000000, 122, null, null, 1000000, 117, "", "", true, true, false, "WC certificate never received"],
+    ["Sunbelt Low Voltage", "Low Voltage / Data", "Terrence Boyd", "terrence@sunbeltlv.example", null, null, 1000000, 134, 1000000, 126, "", "", true, true, false, "Mobilizing Jan 4"],
+    ["Cactus Crane & Rigging", "Crane / Rigging", "Hank Morrow", "hank@cactuscrane.example", 1000000, 205, 1000000, 199, null, null, 5000000, 205, true, true, false, "Auto certificate outstanding"]
+  ];
+
+  function sampleRows(asOf) {
+    var base = parseDate(asOf) || todayLocal();
+    function d(off) { return off == null ? "" : iso(addDays(base, off)); }
+    return SAMPLE.map(function (s, i) {
+      var n = String(i + 1);
+      while (n.length < 3) n = "0" + n;
+      return normalizeRow({
+        sub: s[0], trade: s[1], project: "Mesa Gateway Medical Office — Building C", contact: s[2], email: s[3],
+        glLimit: s[4] == null ? "" : s[4], glExp: d(s[5]), glPolicy: s[4] == null ? "" : "GL-" + n + "-26",
+        wcLimit: s[6] == null ? "" : s[6], wcExp: d(s[7]), wcPolicy: s[6] == null ? "" : "WC-" + n + "-26", wcStatutory: s[14],
+        autoLimit: s[8] == null ? "" : s[8], autoExp: d(s[9]), autoPolicy: s[8] == null ? "" : "CA-" + n + "-26",
+        umbLimit: s[10] === "" ? "" : s[10], umbExp: s[10] === "" ? "" : d(s[11]), umbPolicy: s[10] === "" ? "" : "UMB-" + n + "-26",
+        ai: s[12], wos: s[13], notes: s[15]
+      });
+    });
+  }
+
+  // ---------- CSV ----------
+  var CSV_COLUMNS = [
+    ["sub", "Subcontractor"], ["trade", "Trade"], ["project", "Project"], ["contact", "Contact Name"], ["email", "Contact Email"],
+    ["glLimit", "GL Each Occurrence"], ["glExp", "GL Expiration"], ["glPolicy", "GL Policy Number"],
+    ["wcLimit", "WC Each Accident"], ["wcStatutory", "WC Statutory"], ["wcExp", "WC Expiration"], ["wcPolicy", "WC Policy Number"],
+    ["autoLimit", "Auto Combined Single Limit"], ["autoExp", "Auto Expiration"], ["autoPolicy", "Auto Policy Number"],
+    ["umbLimit", "Umbrella Each Occurrence"], ["umbExp", "Umbrella Expiration"], ["umbPolicy", "Umbrella Policy Number"],
+    ["ai", "Additional Insured"], ["wos", "Waiver of Subrogation"], ["notes", "Notes"]
+  ];
+  var EXPORT_EXTRA = [
+    ["status", "Compliance Status"], ["base", "Underlying Status"], ["hold", "Payment Hold Recommended"],
+    ["earliest", "Earliest Expiration"], ["days", "Days to Earliest Expiration"], ["issues", "Issues"]
+  ];
+
+  function headerKey(h) {
+    var s = String(h || "").replace(/^\uFEFF/, "").trim().toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
+    var map = {
+      "sub": "sub", "subcontractor": "sub", "subcontractor name": "sub", "company": "sub", "vendor": "sub", "name": "sub",
+      "trade": "trade", "scope": "trade", "project": "project", "job": "project",
+      "contact name": "contact", "contact": "contact", "contact email": "email", "email": "email",
+      "gl each occurrence": "glLimit", "gl limit": "glLimit", "general liability each occurrence": "glLimit", "gl each occ": "glLimit",
+      "gl expiration": "glExp", "gl expiry": "glExp", "general liability expiration": "glExp", "gl policy number": "glPolicy", "gl policy": "glPolicy",
+      "wc each accident": "wcLimit", "wc limit": "wcLimit", "workers comp each accident": "wcLimit", "workers compensation each accident": "wcLimit",
+      "wc statutory": "wcStatutory", "wc expiration": "wcExp", "workers comp expiration": "wcExp", "wc policy number": "wcPolicy", "wc policy": "wcPolicy",
+      "auto combined single limit": "autoLimit", "auto limit": "autoLimit", "commercial auto combined single limit": "autoLimit", "auto csl": "autoLimit",
+      "auto expiration": "autoExp", "auto policy number": "autoPolicy", "auto policy": "autoPolicy",
+      "umbrella each occurrence": "umbLimit", "umbrella limit": "umbLimit", "umbrella expiration": "umbExp", "umbrella policy number": "umbPolicy", "umbrella policy": "umbPolicy",
+      "additional insured": "ai", "ai": "ai", "waiver of subrogation": "wos", "wos": "wos", "notes": "notes", "note": "notes"
+    };
+    return map[s] || null;
+  }
+
+  function parseCSV(text) {
+    text = String(text || "").replace(/^\uFEFF/, "");
+    var firstLine = text.split(/\r?\n/)[0] || "";
+    var delim = ",";
+    var counts = { ",": (firstLine.match(/,/g) || []).length, ";": (firstLine.match(/;/g) || []).length, "\t": (firstLine.match(/\t/g) || []).length };
+    if (counts[";"] > counts[delim]) delim = ";";
+    if (counts["\t"] > counts[delim]) delim = "\t";
+    var rows = [], row = [], field = "", inQ = false;
+    for (var i = 0; i < text.length; i++) {
+      var ch = text[i];
+      if (inQ) {
+        if (ch === '"') { if (text[i + 1] === '"') { field += '"'; i++; } else inQ = false; }
+        else field += ch;
+      } else {
+        if (ch === '"') inQ = true;
+        else if (ch === delim) { row.push(field); field = ""; }
+        else if (ch === "\n" || ch === "\r") {
+          if (ch === "\r" && text[i + 1] === "\n") i++;
+          row.push(field); field = "";
+          if (row.length > 1 || row[0] !== "") rows.push(row);
+          row = [];
+        } else field += ch;
+      }
+    }
+    if (field !== "" || row.length) { row.push(field); if (row.length > 1 || row[0] !== "") rows.push(row); }
+    return { rows: rows, delimiter: delim, unterminatedQuote: inQ };
+  }
+
+  function importCSV(text) {
+    var p = parseCSV(text);
+    var result = { rows: [], skipped: [], warnings: [], delimiter: p.delimiter };
+    if (!p.rows.length) { result.warnings.push("The file is empty."); return result; }
+    if (p.unterminatedQuote) result.warnings.push("A quoted field was never closed; check the last rows.");
+    var header = p.rows[0].map(headerKey);
+    if (header.indexOf("sub") < 0) { result.warnings.push("No \"Subcontractor\" column found. Use the column names from Export CSV."); return result; }
+    for (var i = 1; i < p.rows.length; i++) {
+      var cells = p.rows[i];
+      if (cells.every(function (c) { return !String(c).trim(); })) continue;
+      var obj = {};
+      header.forEach(function (k, j) { if (k && obj[k] == null) obj[k] = cells[j] == null ? "" : cells[j]; });
+      if (!String(obj.sub || "").trim()) { result.skipped.push("Row " + (i + 1) + ": no subcontractor name"); continue; }
+      // strip export-safety apostrophe
+      Object.keys(obj).forEach(function (k) { if (typeof obj[k] === "string" && /^'[=+\-@\t\r]/.test(obj[k])) obj[k] = obj[k].slice(1); });
+      var nr = normalizeRow(obj);
+      COVERAGES.forEach(function (c) {
+        var e = nr[c.key + "Exp"];
+        if (e && !parseDate(e)) result.warnings.push("Row " + (i + 1) + " (" + nr.sub + "): unreadable " + c.short + " expiration \"" + e + "\" — flagged as a coverage gap");
+        var l = parseLimit(nr[c.key + "Limit"]);
+        if (typeof l === "number" && isNaN(l)) result.warnings.push("Row " + (i + 1) + " (" + nr.sub + "): unreadable " + c.short + " limit \"" + nr[c.key + "Limit"] + "\"");
+      });
+      result.rows.push(nr);
+    }
+    return result;
+  }
+
+  function csvCell(v) {
+    var s = v == null ? "" : String(v);
+    if (/^[=+\-@\t\r]/.test(s) && !/^-?\d+(\.\d+)?$/.test(s)) s = "'" + s;
+    if (/[",;\n\r]/.test(s) || /^\s|\s$/.test(s)) s = '"' + s.replace(/"/g, '""') + '"';
+    return s;
+  }
+
+  function exportCSV(rows, settings) {
+    var cols = CSV_COLUMNS.concat(EXPORT_EXTRA);
+    var lines = [cols.map(function (c) { return csvCell(c[1]); }).join(",")];
+    rows.forEach(function (r) {
+      var e = evaluate(r, settings);
+      var vals = CSV_COLUMNS.map(function (c) {
+        var k = c[0], v = r[k];
+        if (k === "wcStatutory" || k === "ai" || k === "wos") return v ? "Yes" : "No";
+        if (/Exp$/.test(k)) { var d = parseDate(v); return d ? iso(d) : v; }
+        return v;
+      });
+      vals.push(e.label, STATUS[e.base].label, e.hold ? "Yes" : "No", e.earliest ? iso(e.earliest) : "", e.days == null ? "" : e.days, e.issues.join("; "));
+      lines.push(vals.map(csvCell).join(","));
+    });
+    return lines.join("\r\n") + "\r\n";
+  }
+
+  function exportJSON(rows, settings) {
+    var s = Object.assign({}, DEFAULT_SETTINGS, settings || {});
+    return JSON.stringify({
+      tool: "Mapline Ops Subcontractor COI & Insurance Compliance Tracker",
+      exportedAt: new Date().toISOString(),
+      reviewDate: iso(parseDate(s.asOf) || todayLocal()),
+      settings: s,
+      subcontractors: rows.map(function (r) {
+        var e = evaluate(r, s);
+        var o = {};
+        CSV_COLUMNS.forEach(function (c) { o[c[0]] = r[c[0]]; });
+        o.complianceStatus = e.label;
+        o.underlyingStatus = STATUS[e.base].label;
+        o.paymentHoldRecommended = e.hold;
+        o.earliestExpiration = e.earliest ? iso(e.earliest) : null;
+        o.daysToEarliestExpiration = e.days;
+        o.issues = e.issues;
+        o.coverages = e.coverages.map(function (cv) { return { coverage: cv.label, required: cv.required, onFile: cv.onFile, state: cv.state, expiration: cv.exp ? iso(cv.exp) : null, daysToExpiration: cv.days, limit: cv.statutory ? "Statutory" : cv.limit }; });
+        return o;
+      })
+    }, null, 2);
+  }
+
+  // ---------- email templates ----------
+  function endorsementList(e) {
+    var a = [];
+    if (e.endorseMissing.indexOf("ai") >= 0) a.push("Additional Insured (ongoing and completed operations, where required by your subcontract)");
+    if (e.endorseMissing.indexOf("wos") >= 0) a.push("Waiver of Subrogation");
+    return a;
+  }
+  function requirementLines(settings) {
+    var s = Object.assign({}, DEFAULT_SETTINGS, settings || {});
+    var L = [];
+    COVERAGES.forEach(function (c) {
+      if (!s[c.key + "Required"]) return;
+      var min = Number(s[c.key + "Min"]) || 0;
+      if (c.key === "wc") L.push("- Workers' Compensation: statutory limits; Employer's Liability " + (min ? money(min) + " each accident or as required by your subcontract" : "as required by your subcontract"));
+      else L.push("- " + c.label + ": " + (min ? money(min) + " each occurrence minimum" : "as required by your subcontract"));
+    });
+    if (s.aiRequired) L.push("- Additional Insured endorsement naming " + (s.gcName || "our company") + " (and the owner, if required)");
+    if (s.wosRequired) L.push("- Waiver of Subrogation endorsement in favor of " + (s.gcName || "our company"));
+    return L.join("\n");
+  }
+  function buildEmail(kind, row, settings, ev) {
+    var s = Object.assign({}, DEFAULT_SETTINGS, settings || {});
+    ev = ev || evaluate(row, s);
+    var project = row.project || s.projectName || "[Project]";
+    var hello = "Hello" + (row.contact ? " " + row.contact : " " + (row.sub || "[Subcontractor]")) + ",";
+    var sign = "Thank you,\n" + (s.gcName || "[Your Company]") + "\nProject Coordination";
+    var exp = ev.earliest ? fmtDate(ev.earliest) : "[expiration date]";
+    var days = ev.days == null ? "" : String(ev.days);
+    var subj, body;
+    if (kind === "auto") {
+      if (ev.missingRequired || ev.expired) kind = ev.missingRequired && !ev.expired ? "request" : "hold";
+      else if (ev.endorseMissing.length) kind = "endorse";
+      else if (ev.gap) kind = "gap";
+      else if (ev.base === "exp30" || ev.base === "exp60") kind = "renewal";
+      else kind = "request";
+    }
+    if (kind === "request") {
+      subj = "Certificate of Insurance needed — " + project;
+      body = hello + "\n\nBefore " + (row.sub || "your crew") + " can start work on " + project + ", we need a current Certificate of Insurance (COI) on file. Please ask your insurance agent to send a certificate showing:\n\n" + requirementLines(s) + "\n\nPlease send the certificate and endorsement copies to this email address. If anything on the list does not match your subcontract, reply and we will review it with you.\n\n" + sign;
+    } else if (kind === "renewal") {
+      subj = "COI renewal due " + exp + " — " + (row.sub || "[Subcontractor]") + " — " + project;
+      body = hello + "\n\nOur records show that coverage for " + (row.sub || "[Subcontractor]") + " on " + project + " is set to expire on " + exp + (days ? " (" + days + " day" + (days === "1" ? "" : "s") + " from today)" : "") + ".\n\nPlease ask your insurance agent to send a renewal certificate before that date, showing:\n\n" + requirementLines(s) + "\n\nSending it early keeps your crew cleared for site access and keeps pay applications moving.\n\n" + sign;
+    } else if (kind === "hold") {
+      var why = ev.issues.filter(function (i) { return /expired|not on file/.test(i); });
+      subj = "Action required: expired or missing COI — payment hold — " + (row.sub || "[Subcontractor]");
+      body = hello + "\n\nOur compliance review for " + project + " found the following for " + (row.sub || "[Subcontractor]") + ":\n\n" + (why.length ? why.map(function (i) { return "- " + i; }).join("\n") : "- Current certificate of insurance not confirmed") + "\n\nUnder our subcontract's insurance requirements, we cannot confirm site clearance, and pending pay applications may be held, until a current certificate is on file. Please have your agent send the renewal certificate and endorsement copies as soon as possible, showing:\n\n" + requirementLines(s) + "\n\nIf you have already renewed, please reply with the updated certificate and we will update our records.\n\n" + sign;
+    } else if (kind === "endorse") {
+      var el = endorsementList(ev);
+      subj = "Missing endorsement" + (el.length > 1 ? "s" : "") + " on your COI — " + (row.sub || "[Subcontractor]") + " — " + project;
+      body = hello + "\n\nThank you for the certificate of insurance for " + project + ". Our review could not confirm the following endorsement" + (el.length > 1 ? "s" : "") + ":\n\n" + (el.length ? el.map(function (x) { return "- " + x; }).join("\n") : "- Additional Insured\n- Waiver of Subrogation") + "\n\nPlease ask your agent to send a revised certificate or copies of the endorsement forms. Once we receive them, we will update your compliance status.\n\n" + sign;
+    } else {
+      var gaps = ev.issues.filter(function (i) { return !/expired|not on file/.test(i); });
+      subj = "COI coverage items to correct — " + (row.sub || "[Subcontractor]") + " — " + project;
+      body = hello + "\n\nOur review of the certificate of insurance for " + (row.sub || "[Subcontractor]") + " on " + project + " found these items to correct:\n\n" + (gaps.length ? gaps.map(function (i) { return "- " + i; }).join("\n") : "- Coverage details to confirm") + "\n\nFor reference, the project requirements are:\n\n" + requirementLines(s) + "\n\nPlease ask your agent to send an updated certificate.\n\n" + sign;
+    }
+    return { kind: kind, to: row.email || "", subject: subj, body: body };
+  }
+
+  var api = {
+    COVERAGES: COVERAGES, DEFAULT_SETTINGS: DEFAULT_SETTINGS, STATUS: STATUS,
+    parseDate: parseDate, iso: iso, addDays: addDays, daysBetween: daysBetween, todayLocal: todayLocal, fmtDate: fmtDate,
+    parseLimit: parseLimit, parseBool: parseBool, money: money, normalizeRow: normalizeRow, uid: uid,
+    evaluate: evaluate, summarize: summarize, sampleRows: sampleRows,
+    parseCSV: parseCSV, importCSV: importCSV, exportCSV: exportCSV, exportJSON: exportJSON, csvCell: csvCell,
+    buildEmail: buildEmail, CSV_COLUMNS: CSV_COLUMNS
+  };
+  root.COI = api;
+  if (typeof module !== "undefined" && module.exports) module.exports = api;
+})(typeof window !== "undefined" ? window : globalThis);
+  </script>
+  <script>
+(function () {
+  "use strict";
+  var C = window.COI;
+  var STORE_KEY = "maplineops.subcontractorCoiTracker.v1";
+  var state = { rows: [], settings: Object.assign({}, C.DEFAULT_SETTINGS), mode: "sample", filter: "all", search: "", sort: "severity", emailId: null };
+  var $ = function (id) { return document.getElementById(id); };
+
+  function el(tag, attrs, children) {
+    var n = document.createElement(tag);
+    if (attrs) Object.keys(attrs).forEach(function (k) {
+      if (k === "class") n.className = attrs[k];
+      else if (k === "text") n.textContent = attrs[k];
+      else if (k.slice(0, 2) === "on") n.addEventListener(k.slice(2), attrs[k]);
+      else if (attrs[k] != null) n.setAttribute(k, attrs[k]);
+    });
+    (children || []).forEach(function (c) { if (c != null) n.appendChild(typeof c === "string" ? document.createTextNode(c) : c); });
+    return n;
+  }
+  var toastTimer;
+  function toast(msg) { var t = $("toast"); t.textContent = msg; t.classList.add("show"); clearTimeout(toastTimer); toastTimer = setTimeout(function () { t.classList.remove("show"); }, 2600); }
+
+  // ---------- persistence ----------
+  function save() {
+    try { localStorage.setItem(STORE_KEY, JSON.stringify({ rows: state.rows, settings: state.settings, mode: state.mode, sort: state.sort })); } catch (e) { /* storage unavailable */ }
+  }
+  function load() {
+    try {
+      var raw = localStorage.getItem(STORE_KEY);
+      if (!raw) return false;
+      var d = JSON.parse(raw);
+      if (!d || !Array.isArray(d.rows)) return false;
+      state.rows = d.rows.map(C.normalizeRow);
+      state.settings = Object.assign({}, C.DEFAULT_SETTINGS, d.settings || {});
+      state.mode = d.mode || "custom";
+      if (d.sort) state.sort = d.sort;
+      return true;
+    } catch (e) { return false; }
+  }
+
+  // ---------- settings UI ----------
+  var SETTING_INPUTS = {
+    "asof": ["asOf", "date"], "project-name": ["projectName", "text"], "gc-name": ["gcName", "text"],
+    "gl-req": ["glRequired", "bool"], "gl-min": ["glMin", "num"],
+    "wc-req": ["wcRequired", "bool"], "wc-min": ["wcMin", "num"],
+    "auto-req": ["autoRequired", "bool"], "auto-min": ["autoMin", "num"],
+    "umb-req": ["umbRequired", "bool"], "umb-min": ["umbMin", "num"],
+    "ai-req": ["aiRequired", "bool"], "wos-req": ["wosRequired", "bool"],
+    "hold-exp": ["holdOnExpiredOrMissing", "bool"], "hold-gap": ["holdOnGap", "bool"]
+  };
+  function writeSettingsUI() {
+    Object.keys(SETTING_INPUTS).forEach(function (id) {
+      var k = SETTING_INPUTS[id][0], t = SETTING_INPUTS[id][1], n = $(id);
+      if (t === "bool") n.checked = !!state.settings[k];
+      else if (k === "asOf") n.value = C.iso(C.parseDate(state.settings.asOf) || C.todayLocal());
+      else n.value = state.settings[k] == null ? "" : state.settings[k];
+    });
+    syncRequiredDisabled();
+  }
+  function syncRequiredDisabled() {
+    ["gl", "wc", "auto", "umb"].forEach(function (k) { $(k + "-min").disabled = !$(k + "-req").checked; });
+  }
+  function bindSettings() {
+    Object.keys(SETTING_INPUTS).forEach(function (id) {
+      var k = SETTING_INPUTS[id][0], t = SETTING_INPUTS[id][1], n = $(id);
+      n.addEventListener(t === "text" ? "input" : "change", function () {
+        if (t === "bool") state.settings[k] = n.checked;
+        else if (t === "num") { var v = parseFloat(n.value); state.settings[k] = isFinite(v) && v >= 0 ? Math.round(v) : 0; }
+        else if (t === "date") { if (C.parseDate(n.value)) state.settings.asOf = n.value; }
+        else state.settings[k] = n.value;
+        syncRequiredDisabled();
+        save(); render();
+      });
+    });
+    $("btn-reset-settings").addEventListener("click", function () {
+      var keepDate = state.settings.asOf;
+      state.settings = Object.assign({}, C.DEFAULT_SETTINGS, { asOf: keepDate });
+      writeSettingsUI(); save(); render(); toast("Requirements reset to defaults");
+    });
+  }
+
+  // ---------- evaluation ----------
+  function evaluateAll() { state.rows.forEach(function (r) { r._eval = C.evaluate(r, state.settings); }); }
+
+  function visibleRows() {
+    var q = state.search.trim().toLowerCase();
+    var rows = state.rows.filter(function (r) {
+      var e = r._eval;
+      if (state.filter !== "all") {
+        if (state.filter === "expired" || state.filter === "gap") { if (e.status !== state.filter && !(e.status === "hold" && e.base === state.filter)) return false; }
+        else if (e.status !== state.filter) return false;
+      }
+      if (q && (r.sub + " " + r.trade + " " + r.project + " " + r.contact).toLowerCase().indexOf(q) < 0) return false;
+      return true;
+    });
+    var byName = function (a, b) { return a.sub.localeCompare(b.sub); };
+    rows.sort(function (a, b) {
+      if (state.sort === "name") return byName(a, b);
+      if (state.sort === "trade") return a.trade.localeCompare(b.trade) || byName(a, b);
+      if (state.sort === "expiry") {
+        var da = a._eval.days == null ? 1e9 : a._eval.days, db = b._eval.days == null ? 1e9 : b._eval.days;
+        return da - db || byName(a, b);
+      }
+      return C.STATUS[a._eval.status].rank - C.STATUS[b._eval.status].rank || (a._eval.days == null ? 1e9 : a._eval.days) - (b._eval.days == null ? 1e9 : b._eval.days) || byName(a, b);
+    });
+    return rows;
+  }
+
+  function badge(key, extra) {
+    return el("span", { class: "badge " + C.STATUS[key].cls + (extra ? " " + extra : ""), text: C.STATUS[key].label });
+  }
+
+  function coverageCell(r) {
+    var box = el("div", { class: "cell" });
+    r._eval.coverages.forEach(function (cv) {
+      var line = el("div", { class: "cov-line cs-" + cv.state });
+      var lim;
+      if (!cv.onFile) lim = cv.required ? "not on file" : "—";
+      else if (cv.statutory) lim = "Statutory";
+      else lim = C.money(cv.limit);
+      var expTxt = cv.exp ? C.iso(cv.exp) : (cv.expRaw ? "unreadable" : (cv.onFile ? "no date" : ""));
+      line.appendChild(el("span", { class: "cl", text: cv.short }));
+      line.appendChild(el("span", { text: lim }));
+      line.appendChild(el("span", { class: "cd", text: expTxt }));
+      var sr = cv.label + ": " + lim + (expTxt ? ", expires " + expTxt : "") + (cv.required ? "" : ", not required");
+      line.appendChild(el("span", { class: "visually-hidden", text: ". " + sr }));
+      box.appendChild(line);
+    });
+    return box;
+  }
+
+  function endorsementCell(r) {
+    var box = el("div", { class: "cell" });
+    var wrap = el("div", { class: "endo" });
+    var s = state.settings;
+    [["AI", r.ai, s.aiRequired, "Additional Insured"], ["WOS", r.wos, s.wosRequired, "Waiver of Subrogation"]].forEach(function (x) {
+      var cls = x[1] ? "yes" : (x[2] ? "no" : "opt");
+      var p = el("span", { class: "pill " + cls, text: x[0] + (x[1] ? " ✓" : (x[2] ? " ✕" : " –")) });
+      p.appendChild(el("span", { class: "visually-hidden", text: " " + x[3] + (x[1] ? " confirmed" : (x[2] ? " not confirmed" : " not required")) }));
+      wrap.appendChild(p);
+    });
+    box.appendChild(wrap);
+    return box;
+  }
+
+  function renderTable() {
+    var body = $("reg-body");
+    body.textContent = "";
+    var rows = visibleRows();
+    if (!state.rows.length) {
+      var td = el("td", { colspan: "6", class: "empty" });
+      td.appendChild(el("p", { text: "The register is empty. Add a subcontractor, import a CSV, or load the 18-sub sample project." }));
+      var tr = el("tr", {}, [td]); body.appendChild(tr);
+    } else if (!rows.length) {
+      body.appendChild(el("tr", {}, [el("td", { colspan: "6", class: "empty", text: "No subcontractors match this filter or search." })]));
+    }
+    rows.forEach(function (r) {
+      var e = r._eval;
+      var tr = el("tr", { "data-id": r.id });
+      var nameBox = el("div", { class: "cell" }, [
+        el("span", { class: "sub-name", text: r.sub }),
+        el("span", { class: "sub-meta", text: [r.trade, r.project].filter(Boolean).join(" · ") })
+      ]);
+      if (r.notes) nameBox.appendChild(el("span", { class: "sub-meta", text: r.notes }));
+      tr.appendChild(el("td", { "data-label": "Subcontractor" }, [nameBox]));
+      tr.appendChild(el("td", { "data-label": "Coverage" }, [coverageCell(r)]));
+      tr.appendChild(el("td", { "data-label": "Endorsements" }, [endorsementCell(r)]));
+      var dBox = el("div", { class: "cell" }, [
+        el("span", { text: e.days == null ? "—" : String(e.days) }),
+        el("span", { class: "sub-meta", text: e.earliest ? C.fmtDate(e.earliest) : "" })
+      ]);
+      tr.appendChild(el("td", { "data-label": "Days to expiry", class: "num" }, [dBox]));
+      var st = el("div", { class: "badge-stack" }, [badge(e.status)]);
+      if (e.status === "hold" && e.base !== "hold") st.appendChild(badge(e.base, "sub-badge"));
+      if (e.issues.length) {
+        var ul = el("ul", { class: "issues" });
+        e.issues.forEach(function (i) { ul.appendChild(el("li", { text: i })); });
+        st.appendChild(ul);
+      }
+      tr.appendChild(el("td", { "data-label": "Status" }, [st]));
+      var acts = el("div", { class: "cell" });
+      var ra = el("div", { class: "row-actions no-print" });
+      var bEdit = el("button", { type: "button", class: "btn btn-sm", text: "Edit" });
+      bEdit.appendChild(el("span", { class: "visually-hidden", text: " " + r.sub }));
+      bEdit.addEventListener("click", function () { openEditor(r.id); });
+      var bMail = el("button", { type: "button", class: "btn btn-sm", text: "Email" });
+      bMail.appendChild(el("span", { class: "visually-hidden", text: " draft for " + r.sub }));
+      bMail.addEventListener("click", function () { state.emailId = r.id; $("email-kind").value = "auto"; renderEmailSelect(); renderEmail(); $("emails").scrollIntoView(); $("email-subject").focus({ preventScroll: true }); });
+      ra.appendChild(bEdit); ra.appendChild(bMail);
+      acts.appendChild(ra);
+      tr.appendChild(el("td", { "data-label": "Actions" }, [acts]));
+      body.appendChild(tr);
+    });
+    $("shown-count").textContent = "Showing " + rows.length + " of " + state.rows.length + " subcontractors";
+  }
+
+  function renderKpis() {
+    var c = { hold: 0, expired: 0, gap: 0, exp30: 0, exp60: 0, compliant: 0 };
+    state.rows.forEach(function (r) {
+      var e = r._eval;
+      c[e.status]++;
+      if (e.status === "hold" && (e.base === "expired" || e.base === "gap")) c[e.base]++;
+    });
+    $("k-total").textContent = state.rows.length;
+    $("k-hold").textContent = c.hold; $("k-expired").textContent = c.expired; $("k-gap").textContent = c.gap;
+    $("k-exp30").textContent = c.exp30; $("k-exp60").textContent = c.exp60; $("k-ok").textContent = c.compliant;
+    document.querySelectorAll(".kpi").forEach(function (b) { b.setAttribute("aria-pressed", b.getAttribute("data-filter") === state.filter ? "true" : "false"); });
+  }
+
+  function renderMode() {
+    var n = $("mode-note"); n.textContent = "";
+    if (state.mode === "sample") { n.appendChild(el("strong", { text: "Sample project loaded: " })); n.appendChild(document.createTextNode("18 fictional subcontractors on Mesa Gateway Medical Office — Building C. Sample dates are set relative to the day the sample was loaded. Replace them with your own subs or start a blank register.")); }
+    else if (!state.rows.length) { n.appendChild(el("strong", { text: "Blank register. " })); n.appendChild(document.createTextNode("Add subcontractors or import a CSV.")); }
+    else { n.appendChild(el("strong", { text: "Your register. " })); n.appendChild(document.createTextNode("Saved in this browser only.")); }
+  }
+
+  function render() { evaluateAll(); renderKpis(); renderTable(); renderMode(); renderEmailSelect(); renderEmail(); }
+
+  // ---------- editor ----------
+  var editingId = null, lastFocus = null;
+  var FIELDS = ["sub", "trade", "project", "contact", "email", "notes", "glLimit", "glExp", "glPolicy", "wcLimit", "wcExp", "wcPolicy", "autoLimit", "autoExp", "autoPolicy", "umbLimit", "umbExp", "umbPolicy"];
+  function openEditor(id) {
+    lastFocus = document.activeElement;
+    editingId = id || null;
+    var r = id ? state.rows.filter(function (x) { return x.id === id; })[0] : null;
+    $("dlg-title").textContent = r ? "Edit subcontractor" : "Add subcontractor";
+    FIELDS.forEach(function (f) {
+      var n = $("f-" + f);
+      var v = r ? r[f] : (f === "project" ? state.settings.projectName : "");
+      if (/Exp$/.test(f)) { var d = C.parseDate(v); n.value = d ? C.iso(d) : ""; }
+      else if (/Limit$/.test(f)) { var l = C.parseLimit(v); n.value = v === "" || v == null ? "" : (typeof l === "number" && !isNaN(l) ? String(l) : String(v)); }
+      else n.value = v || "";
+    });
+    $("f-wcStatutory").checked = r ? !!r.wcStatutory : false;
+    $("f-ai").checked = r ? !!r.ai : false;
+    $("f-wos").checked = r ? !!r.wos : false;
+    $("dlg-delete").hidden = !r;
+    $("form-error").hidden = true;
+    $("edit-dlg").showModal();
+    $("f-sub").focus();
+  }
+  function closeEditor() { $("edit-dlg").close(); if (lastFocus && lastFocus.focus) lastFocus.focus(); }
+  function bindEditor() {
+    $("btn-add").addEventListener("click", function () { openEditor(null); });
+    $("dlg-close").addEventListener("click", closeEditor);
+    $("dlg-cancel").addEventListener("click", closeEditor);
+    $("edit-dlg").addEventListener("cancel", function () { if (lastFocus && lastFocus.focus) setTimeout(function () { lastFocus.focus(); }, 0); });
+    $("edit-form").addEventListener("submit", function (ev) {
+      ev.preventDefault();
+      var obj = {};
+      FIELDS.forEach(function (f) { obj[f] = $("f-" + f).value; });
+      var err = $("form-error");
+      if (!obj.sub.trim()) { err.textContent = "Enter the subcontractor name."; err.hidden = false; $("f-sub").focus(); return; }
+      var bad = [];
+      ["gl", "wc", "auto", "umb"].forEach(function (k) { var l = C.parseLimit(obj[k + "Limit"]); if (typeof l === "number" && isNaN(l)) bad.push(k.toUpperCase() + " limit"); });
+      if (bad.length) { err.textContent = "Limits must be numbers, for example 1000000 or $1,000,000: " + bad.join(", ") + "."; err.hidden = false; return; }
+      obj.wcStatutory = $("f-wcStatutory").checked; obj.ai = $("f-ai").checked; obj.wos = $("f-wos").checked;
+      if (editingId) {
+        state.rows = state.rows.map(function (r) { if (r.id !== editingId) return r; obj.id = r.id; return C.normalizeRow(obj); });
+        toast("Saved " + obj.sub.trim());
+      } else { state.rows.push(C.normalizeRow(obj)); toast("Added " + obj.sub.trim()); }
+      if (state.mode === "sample") state.mode = "custom";
+      save(); closeEditor(); render();
+    });
+    $("dlg-delete").addEventListener("click", function () {
+      var r = state.rows.filter(function (x) { return x.id === editingId; })[0];
+      if (!r) return;
+      if (!window.confirm("Delete " + r.sub + " from the register?")) return;
+      state.rows = state.rows.filter(function (x) { return x.id !== editingId; });
+      if (state.emailId === editingId) state.emailId = null;
+      if (state.mode === "sample") state.mode = "custom";
+      save(); closeEditor(); render(); toast("Deleted " + r.sub);
+    });
+  }
+
+  // ---------- sample / blank ----------
+  function bindSample() {
+    $("btn-sample").addEventListener("click", function () {
+      if (state.rows.length && state.mode !== "sample" && !window.confirm("Replace the current register with the 18-sub sample project? Export first if you need a copy.")) return;
+      state.rows = C.sampleRows(state.settings.asOf || C.iso(C.todayLocal()));
+      state.mode = "sample"; state.filter = "all";
+      if (!state.settings.projectName) state.settings.projectName = C.DEFAULT_SETTINGS.projectName;
+      save(); render(); toast("Sample project loaded");
+    });
+    $("btn-blank").addEventListener("click", function () {
+      if (state.rows.length && !window.confirm("Clear every subcontractor from the register? Export first if you need a copy.")) return;
+      state.rows = []; state.mode = "blank"; state.filter = "all"; state.emailId = null;
+      save(); render(); toast("Blank register ready");
+    });
+  }
+
+  // ---------- import / export ----------
+  function download(name, text, type) {
+    var blob = new Blob([text], { type: type });
+    var a = document.createElement("a");
+    a.href = URL.createObjectURL(blob); a.download = name;
+    document.body.appendChild(a); a.click();
+    setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 500);
+  }
+  function stamp() { return C.iso(C.parseDate(state.settings.asOf) || C.todayLocal()); }
+  function showReport(id, title, lines, isError) {
+    var box = $(id); box.textContent = "";
+    box.appendChild(el("strong", { text: title, style: isError ? "color:#A3201A" : null }));
+    if (lines && lines.length) { var ul = el("ul"); lines.slice(0, 30).forEach(function (l) { ul.appendChild(el("li", { text: l })); }); if (lines.length > 30) ul.appendChild(el("li", { text: "…and " + (lines.length - 30) + " more" })); box.appendChild(ul); }
+  }
+  function handleFile(file) {
+    if (!file) return;
+    if (file.size > 5 * 1024 * 1024) { showReport("import-report", "That file is larger than 5 MB. Split it into smaller CSVs.", [], true); return; }
+    var reader = new FileReader();
+    reader.onload = function () {
+      var res = C.importCSV(String(reader.result || ""));
+      if (!res.rows.length) { showReport("import-report", "No subcontractors imported.", res.warnings.concat(res.skipped), true); return; }
+      var mode = (document.querySelector("input[name=import-mode]:checked") || {}).value || "replace";
+      if (mode === "append") state.rows = state.rows.concat(res.rows); else state.rows = res.rows;
+      state.mode = "custom"; state.filter = "all";
+      save(); render();
+      showReport("import-report", "Imported " + res.rows.length + " subcontractor" + (res.rows.length === 1 ? "" : "s") + (mode === "append" ? " (added to the register)." : " (register replaced).") + (res.skipped.length ? " Skipped " + res.skipped.length + "." : ""), res.skipped.concat(res.warnings));
+    };
+    reader.onerror = function () { showReport("import-report", "Could not read that file.", [], true); };
+    reader.readAsText(file);
+  }
+  function bindIO() {
+    $("file-input").addEventListener("change", function (e) { handleFile(e.target.files[0]); e.target.value = ""; });
+    var drop = $("drop");
+    ["dragenter", "dragover"].forEach(function (t) { drop.addEventListener(t, function (e) { e.preventDefault(); drop.classList.add("over"); }); });
+    ["dragleave", "drop"].forEach(function (t) { drop.addEventListener(t, function (e) { e.preventDefault(); drop.classList.remove("over"); }); });
+    drop.addEventListener("drop", function (e) { if (e.dataTransfer && e.dataTransfer.files[0]) handleFile(e.dataTransfer.files[0]); });
+    $("btn-export-csv").addEventListener("click", function () {
+      if (!state.rows.length) { showReport("export-report", "Nothing to export yet.", [], true); return; }
+      download("subcontractor-coi-register-" + stamp() + ".csv", "\uFEFF" + C.exportCSV(state.rows, state.settings), "text/csv;charset=utf-8");
+      showReport("export-report", "CSV exported with " + state.rows.length + " rows.", []);
+    });
+    $("btn-export-json").addEventListener("click", function () {
+      if (!state.rows.length) { showReport("export-report", "Nothing to export yet.", [], true); return; }
+      download("subcontractor-coi-register-" + stamp() + ".json", C.exportJSON(state.rows, state.settings), "application/json");
+      showReport("export-report", "JSON exported with " + state.rows.length + " subcontractors.", []);
+    });
+    $("btn-print").addEventListener("click", function () { window.print(); });
+  }
+
+  // ---------- email ----------
+  function renderEmailSelect() {
+    var sel = $("email-sub");
+    var prev = state.emailId;
+    sel.textContent = "";
+    if (!state.rows.length) { sel.appendChild(el("option", { value: "", text: "No subcontractors in the register" })); state.emailId = null; return; }
+    var sorted = state.rows.slice().sort(function (a, b) { return C.STATUS[a._eval.status].rank - C.STATUS[b._eval.status].rank || a.sub.localeCompare(b.sub); });
+    sorted.forEach(function (r) { sel.appendChild(el("option", { value: r.id, text: r.sub + " — " + r._eval.label })); });
+    if (!prev || !state.rows.some(function (r) { return r.id === prev; })) prev = sorted[0].id;
+    state.emailId = prev; sel.value = prev;
+  }
+  function renderEmail() {
+    var r = state.rows.filter(function (x) { return x.id === state.emailId; })[0];
+    var st = $("email-status"); st.textContent = "";
+    if (!r) { $("email-to").value = ""; $("email-subject").value = ""; $("email-body").value = ""; $("mailto-link").setAttribute("href", "mailto:"); return; }
+    var m = C.buildEmail($("email-kind").value, r, state.settings, r._eval);
+    $("email-to").value = m.to; $("email-subject").value = m.subject; $("email-body").value = m.body;
+    st.appendChild(badge(r._eval.status));
+    if (r._eval.status === "hold") { st.appendChild(document.createTextNode(" ")); st.appendChild(badge(r._eval.base, "sub-badge")); }
+    updateMailto();
+  }
+  function updateMailto() {
+    var to = $("email-to").value.trim();
+    $("mailto-link").setAttribute("href", "mailto:" + encodeURIComponent(to).replace(/%40/g, "@") + "?subject=" + encodeURIComponent($("email-subject").value) + "&body=" + encodeURIComponent($("email-body").value));
+  }
+  function bindEmail() {
+    $("email-sub").addEventListener("change", function () { state.emailId = this.value; renderEmail(); });
+    $("email-kind").addEventListener("change", renderEmail);
+    ["email-to", "email-subject", "email-body"].forEach(function (id) { $(id).addEventListener("input", updateMailto); });
+    $("btn-copy-email").addEventListener("click", function () {
+      var text = "To: " + $("email-to").value + "\nSubject: " + $("email-subject").value + "\n\n" + $("email-body").value;
+      function fallback() { $("email-body").focus(); $("email-body").select(); var ok = false; try { ok = document.execCommand("copy"); } catch (e) {} toast(ok ? "Email copied" : "Select the message and copy it manually"); }
+      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(function () { toast("Email copied"); }, fallback);
+      else fallback();
+    });
+  }
+
+  // ---------- filters ----------
+  function bindFilters() {
+    document.querySelectorAll(".kpi").forEach(function (b) {
+      b.addEventListener("click", function () { state.filter = b.getAttribute("data-filter"); renderKpis(); renderTable(); });
+    });
+    $("search").addEventListener("input", function () { state.search = this.value; renderTable(); });
+    $("sort").addEventListener("change", function () { state.sort = this.value; save(); renderTable(); });
+  }
+
+  // ---------- init ----------
+  var restored = load();
+  if (!state.settings.asOf || !C.parseDate(state.settings.asOf)) state.settings.asOf = C.iso(C.todayLocal());
+  if (!restored) { state.rows = C.sampleRows(state.settings.asOf); state.mode = "sample"; }
+  $("sort").value = state.sort;
+  writeSettingsUI();
+  bindSettings(); bindEditor(); bindSample(); bindIO(); bindEmail(); bindFilters();
+  render();
+  window.__coiState = state;
+})();
+  </script>
+</body>
+</html>

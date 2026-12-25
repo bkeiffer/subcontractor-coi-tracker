@@ -225,6 +225,11 @@ details summary{cursor:pointer;font-weight:600;font-size:16.5px}
 details p{color:var(--ink-2);margin:8px 0 0}
 
 /* footer */
+.header-nav a:focus-visible,.footer-guides-nav a:focus-visible{outline:3px solid #FFD45A;outline-offset:2px}
+.footer-guides-nav{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center;padding-bottom:14px;margin-bottom:14px;border-bottom:1px solid rgba(242,240,234,.2)}
+.footer-guides-nav .footer-guides-label{color:#fff;font-weight:700;font-size:12px;letter-spacing:.08em;text-transform:uppercase}
+.footer-guides-nav a{color:#FFD45A;font-weight:600;text-underline-offset:3px;padding:4px 0}
+.footer-guides-nav a:hover{color:#fff}
 .site-footer{background:var(--graphite);color:#DDE1DC;margin-top:40px;padding:26px 0 30px;font-size:14px}
 .site-footer p{margin:0 0 10px;max-width:100ch}
 .site-footer strong{color:#fff}
@@ -305,6 +310,7 @@ dialog::backdrop{background:rgba(23,32,28,.6)}
         <a href="#register">Register</a>
         <a href="#data">Import / Export</a>
         <a href="#emails">Emails</a>
+        <a href="/guides/">Guides</a>
         <a href="#pro" class="nav-pro">Pro Pack · $29</a>
       </nav>
     </div>
@@ -537,6 +543,12 @@ dialog::backdrop{background:rgba(23,32,28,.6)}
 
   <footer class="site-footer">
     <div class="wrap">
+      <nav class="footer-guides-nav no-print" aria-label="Subcontractor COI guides">
+        <span class="footer-guides-label">Guides</span>
+        <a href="/guides/">All Guides</a>
+        <a href="/guides/acord-25-coi-audit-checklist/">ACORD 25 COI Audit Checklist</a>
+        <a href="/guides/subcontractor-workers-comp-audit-exposure/">Workers' Comp Audit Exposure</a>
+      </nav>
       <nav class="related no-print" aria-label="Related Mapline Ops tools">
         <a href="https://maplineops.pages.dev/">Mapline Ops Hub</a>
         <a href="https://maplineops-progress-billing.pages.dev/">AIA-Style Progress Billing Calculator</a>

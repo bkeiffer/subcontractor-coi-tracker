@@ -2,7 +2,7 @@
 
 A free, in-browser compliance board for general contractors and project coordinators. Keep every subcontractor's certificate of insurance (COI) on one register, see who is cleared, expiring, expired, short on limits or endorsements, or recommended for a payment hold, and draft the renewal or hold email in one click.
 
-**Live tool:** https://maplineops-coi-tracker.pages.dev/ (proposed Cloudflare Pages project `maplineops-coi-tracker`)
+**Live tool:** https://maplineops-coi-tracker.pages.dev/ (Cloudflare Pages project `maplineops-coi-tracker`)
 
 ![Subcontractor COI register with the 18-sub sample project](docs/desktop.png)
 
@@ -42,6 +42,12 @@ Informational only — not legal or insurance advice. This tracker organizes the
 
 <img src="docs/mobile.png" alt="Subcontractor COI register on a mobile phone" width="320">
 
+## Guides
+
+- [All guides](guides/index.html)
+- [ACORD 25 COI Audit Checklist for Subcontractors](guides/acord-25-coi-audit-checklist/index.html)
+- [Subcontractor Workers' Comp Audit Exposure](guides/subcontractor-workers-comp-audit-exposure/index.html)
+
 ## Run locally
 
 ~~~bash
@@ -56,6 +62,7 @@ python3 -m http.server 8000
 ├── index.html    # App markup, styles, and logic (single file, no build step)
 ├── sample/       # Downloadable sample COI register CSV
 ├── robots.txt
+├── guides/         # Guides hub and 2 SEO guides
 ├── sitemap.xml
 ├── docs/         # Screenshots used in this README
 ├── LICENSE
